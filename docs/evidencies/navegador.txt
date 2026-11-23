@@ -1,4 +1,4 @@
 PASS UI dev: estat, imatge MinIO i rèpliques xxaa2-dev-web-2, xxaa2-dev-web-1
 PASS Grafana dev: panells de mètriques i logs JSON renderitzats, sessió autenticada, cap error JavaScript
-PASS UI prod: estat, imatge MinIO i rèpliques xxaa2-prod-web-2, xxaa2-prod-web-3, xxaa2-prod-web-1
+PASS UI prod: estat, imatge MinIO i rèpliques xxaa2-prod-web-2, xxaa2-prod-web-1, xxaa2-prod-web-3
 PASS Grafana prod: panells de mètriques i logs JSON renderitzats, sessió autenticada, cap error JavaScript

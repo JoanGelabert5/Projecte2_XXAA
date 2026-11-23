@@ -15,9 +15,9 @@ scrape_configs:
       - targets: ['${name}:5000']
         labels: {environment: '${environment}', replica: '${name}'}
 %{ endfor ~}
-  - job_name: haproxy
+  - job_name: nginx
     static_configs:
-      - targets: ['lb:8404']
+      - targets: ['nginx-exporter:9113']
         labels: {environment: '${environment}'}
   - job_name: cadvisor
     static_configs:

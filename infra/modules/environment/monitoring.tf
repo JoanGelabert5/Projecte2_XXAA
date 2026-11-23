@@ -130,3 +130,18 @@ module "alertmanager" {
   healthcheck = ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9093/-/healthy"]
   memory      = 96
 }
+
+# Nginx OSS exposa stub_status; l'exporter oficial el tradueix a Prometheus.
+# Imatge mínima sense shell: la salut es comprova amb up i nginx_up a Prometheus.
+module "nginx_exporter" {
+  source      = "../service"
+  name        = "${local.prefix}-nginx-exporter"
+  environment = var.environment
+  service     = "nginx-exporter"
+  image       = docker_image.services["nginx_exporter"].image_id
+  networks    = [local.monitor_net]
+  aliases     = ["nginx-exporter"]
+  command     = ["--nginx.scrape-uri=http://lb:8082/stub_status", "--nginx.timeout=3s"]
+  memory      = 64
+  read_only   = true
+}

@@ -47,6 +47,11 @@ try {
     if (!(await page.locator('body').innerText()).includes('http_request')) throw Error('No web JSON logs rendered in Grafana');
     await page.screenshot({path:resolve(out,`grafana-logs-${env}.png`)});
     if (errors.length) throw Error(JSON.stringify(errors));
+    await page.mouse.move(900, 100);
+    await page.mouse.wheel(0, 900);
+    await page.getByText('Nginx disponible', {exact:true}).waitFor();
+    await page.waitForTimeout(1500);
+    await page.screenshot({path:resolve(out,`grafana-nginx-${env}.png`)});
     console.log(`PASS Grafana ${env}: panells de mètriques i logs JSON renderitzats, sessió autenticada, cap error JavaScript`);
     await context.close();
   }

@@ -5,17 +5,18 @@ locals {
   web_names      = [for i in range(var.replicas) : "${local.prefix}-web-${i + 1}"]
   common_restart = local.production ? "unless-stopped" : "no"
   images = {
-    postgres     = "postgres:17-alpine"
-    redis        = "redis:7.4-alpine"
-    haproxy      = "haproxy:3.2.7-alpine"
-    prometheus   = "prom/prometheus:v3.5.0"
-    grafana      = "grafana/grafana:12.2.0"
-    loki         = "grafana/loki:3.5.7"
-    alloy        = "grafana/alloy:v1.11.3"
-    alertmanager = "prom/alertmanager:v0.28.1"
-    cadvisor     = "ghcr.io/google/cadvisor:0.61.1"
-    mailpit      = "axllent/mailpit:v1.27.8"
-    socket_proxy = "tecnativa/docker-socket-proxy:0.3.0"
+    postgres       = "postgres:17-alpine"
+    redis          = "redis:7.4-alpine"
+    nginx          = "nginx:1.30.7-alpine"
+    nginx_exporter = "nginx/nginx-prometheus-exporter:1.5.1"
+    prometheus     = "prom/prometheus:v3.5.0"
+    grafana        = "grafana/grafana:12.2.0"
+    loki           = "grafana/loki:3.5.7"
+    alloy          = "grafana/alloy:v1.11.3"
+    alertmanager   = "prom/alertmanager:v0.28.1"
+    cadvisor       = "ghcr.io/google/cadvisor:0.61.1"
+    mailpit        = "axllent/mailpit:v1.27.8"
+    socket_proxy   = "tecnativa/docker-socket-proxy:0.3.0"
   }
 }
 resource "docker_image" "services" {
@@ -144,13 +145,13 @@ module "lb" {
   name        = "${local.prefix}-lb"
   environment = var.environment
   service     = "lb"
-  image       = docker_image.services["haproxy"].image_id
+  image       = docker_image.services["nginx"].image_id
   networks    = [docker_network.net["front"].name, docker_network.net["monitor"].name]
 
   aliases     = ["lb"]
   ports       = { "8080" = var.ports["web"] }
-  uploads     = { "/usr/local/etc/haproxy/haproxy.cfg" = templatefile("${path.module}/templates/haproxy.cfg.tftpl", { web_names = local.web_names }) }
-  healthcheck = ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8404/health"]
+  uploads     = { "/etc/nginx/nginx.conf" = templatefile("${path.module}/templates/nginx.conf.tftpl", { web_names = local.web_names, environment = var.environment }) }
+  healthcheck = ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8082/health"]
   wait        = true
   restart     = local.common_restart
   memory      = 128

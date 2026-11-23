@@ -18,15 +18,6 @@
     "architecture": "amd64"
   },
   {
-    "reference": "sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157",
-    "image_id": "sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157",
-    "repo_digests": [
-      "haproxy@sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157"
-    ],
-    "created": "2025-11-05T22:37:27.18358055Z",
-    "architecture": "amd64"
-  },
-  {
     "reference": "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
     "image_id": "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
     "repo_digests": [
@@ -117,12 +108,30 @@
     "architecture": "amd64"
   },
   {
+    "reference": "sha256:9f6d963bb2b19d706d401cc3e2c3ea8de2f1c471b96a2156ca45e76f650b1625",
+    "image_id": "sha256:9f6d963bb2b19d706d401cc3e2c3ea8de2f1c471b96a2156ca45e76f650b1625",
+    "repo_digests": [
+      "nginx/nginx-prometheus-exporter@sha256:9f6d963bb2b19d706d401cc3e2c3ea8de2f1c471b96a2156ca45e76f650b1625"
+    ],
+    "created": "2025-10-14T15:46:38.385900182Z",
+    "architecture": "amd64"
+  },
+  {
     "reference": "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
     "image_id": "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
     "repo_digests": [
       "postgres@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24"
     ],
     "created": "2026-09-17T21:31:32.987011508Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3",
+    "image_id": "sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3",
+    "repo_digests": [
+      "nginx@sha256:caf4e1e032a20f9c3c5e28fc7f25ffd768ad8677b4975c54193075997b3a97e3"
+    ],
+    "created": "2026-11-18T16:35:59.216551159Z",
     "architecture": "amd64"
   },
   {

@@ -1,0 +1,7 @@
+Execució UTC: 2026-11-23T11:01:07.757936+00:00
+PASS dev: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {'xxaa2-dev-web-1': 6, 'xxaa2-dev-web-2': 6}.
+PASS dev: mètriques CPU/memòria, Nginx UP amb comptador HTTP, tots els targets UP, dashboard i logs web/Nginx correlacionats a Grafana (eadaa1981a4743d6b4a820aca1d7bd46).
+PASS prod: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {'xxaa2-prod-web-2': 6, 'xxaa2-prod-web-3': 6, 'xxaa2-prod-web-1': 6}.
+PASS prod: mètriques CPU/memòria, Nginx UP amb comptador HTTP, tots els targets UP, dashboard i logs web/Nginx correlacionats a Grafana (aea7bc79194c46f09278af491a0fb19c).
+PASS: dev i prod simultanis, dades aïllades i Redis MISS → HIT a prod.
+RESULTAT: PASS

@@ -1,6 +1,6 @@
 # Xarxes Avançades · Pràctica 2
 
-Infraestructura com a codi amb **Terraform i el provider Docker**, a partir de l'aplicació de notes de la pràctica 1. Desenvolupament i producció funcionen simultàniament: **2 rèpliques a dev i 3 a prod**, amb HAProxy, PostgreSQL, MinIO independent i una plataforma de mètriques i logs per entorn. Producció incorpora Redis.
+Infraestructura com a codi amb **Terraform i el provider Docker**, a partir de l'aplicació de notes de la pràctica 1. Desenvolupament i producció funcionen simultàniament: **2 rèpliques a dev i 3 a prod**, amb Nginx, PostgreSQL, MinIO independent i una plataforma de mètriques i logs per entorn. Producció incorpora Redis.
 
 Les alertes s'envien per SMTP a **Mailpit**, un servidor dins Docker, i es consulten a la seva bústia web. El destinatari dels missatges és `joangelabert5@gmail.com`, però **la demostració no envia correus a Internet**. Aquesta és la modalitat acordada per a la pràctica; no requereix contrasenyes de Gmail ni proveïdors externs.
 
@@ -20,7 +20,7 @@ make credentials
 
 | Servei | Dev | Prod |
 | --- | --- | --- |
-| Web a través d'HAProxy | http://127.0.0.1:8080 | http://127.0.0.1:8081 |
+| Web a través d'Nginx | http://127.0.0.1:8080 | http://127.0.0.1:8081 |
 | Grafana (usuari `admin`) | http://127.0.0.1:3000 | http://127.0.0.1:3001 |
 | Prometheus | http://127.0.0.1:9090 | http://127.0.0.1:9091 |
 | Alertmanager | http://127.0.0.1:9093 | http://127.0.0.1:9094 |
@@ -37,21 +37,23 @@ El provider queda fixat a `kreuzwerker/docker 4.6.0`, amb els fitxers de bloquei
 flowchart TB
   Browser["Navegador"]
   subgraph DEV["DEV · xarxes, volums i estat propis"]
-    DLB["HAProxy :8080 · round-robin"] --> DW["Flask + Gunicorn · 2 rèpliques"]
+    DLB["Nginx :8080 · round-robin"] --> DW["Flask + Gunicorn · 2 rèpliques"]
     DW --> DDB["PostgreSQL + volum"]
     DW --> DS["MinIO + volum · bucket statics"]
     DP["Prometheus + cAdvisor"] --> DW
+    DP --> DE["Exporter Nginx"] --> DLB
     DG["Grafana"] --> DP
     DG --> DL["Loki"]
     DA["Alloy"] --> DL
     DP --> DAM["Alertmanager"] --> DM["Mailpit :8025"]
   end
   subgraph PROD["PROD · xarxes, volums i estat propis"]
-    PLB["HAProxy :8081 · round-robin"] --> PW["Flask + Gunicorn · 3 rèpliques"]
+    PLB["Nginx :8081 · round-robin"] --> PW["Flask + Gunicorn · 3 rèpliques"]
     PW --> PDB["PostgreSQL + volum"]
     PW --> R["Redis · TTL 30 s"]
     PW --> PS["MinIO + volum · bucket statics"]
     PP["Prometheus + cAdvisor"] --> PW
+    PP --> PE["Exporter Nginx"] --> PLB
     PG["Grafana"] --> PP
     PG --> LL["Loki"]
     PA["Alloy"] --> LL
@@ -77,21 +79,25 @@ Cada entorn té quatre xarxes Docker: `front` per al balancejador i les webs; `d
 
 La petició de desplegar els serveis de dev es combina amb l'excepció de la pràctica 1: la caché s'utilitza només a prod. La resta dels components nous es despleguen als dos entorns.
 
-## Per què HAProxy i round-robin?
+## Per què Nginx i round-robin?
 
-HAProxy és un balancejador HTTP que permet definir explícitament la política de repartiment, fer comprovacions actives dels backends, resoldre els noms Docker quan canvien les IP i exposar mètriques Prometheus. Tot es configura en un fitxer de text que Terraform renderitza. Aquest conjunt encaixa amb una pràctica on s'ha de poder explicar i demostrar el repartiment i la recuperació.
+Nginx és el servidor i proxy invers treballat a classe. El bloc `upstream` agrupa les rèpliques i `proxy_pass` hi encamina les peticions. Terraform renderitza la configuració, i el DNS Docker permet resoldre les IP quan es recrea una web. Usam Nginx Open Source `1.30.7-alpine`.
 
-Hem seleccionat **round-robin explícit** perquè les rèpliques tenen la mateixa imatge i el mateix límit de memòria, i serveixen peticions curtes semblants. No guarden sessions ni notes localment: les dades són a PostgreSQL, la caché a Redis i els fitxers a MinIO. Per tant, no necessitam afinitat de sessió. La prova d'integració comprova un repartiment de 6 peticions per rèplica en una sèrie sense trànsit competidor.
+Hem seleccionat **round-robin, el mètode per defecte de Nginx** perquè les rèpliques tenen la mateixa imatge i el mateix límit de memòria, i serveixen peticions curtes semblants. No guarden sessions ni notes localment: les dades són a PostgreSQL, la caché a Redis i els fitxers a MinIO. Per tant, no necessitam afinitat de sessió. La prova d'integració comprova un repartiment de 6 peticions per rèplica en una sèrie sense trànsit competidor.
 
-`leastconn` seria una alternativa si predominassin connexions llargues o peticions de durades molt diferents; round-robin no mesura la càrrega de CPU ni garanteix temps de resposta idèntics. No s'afirma que un algoritme sigui millor en tots els casos.
+`least_conn` seria una alternativa si predominassin connexions llargues o peticions de durades molt diferents; round-robin no mesura la càrrega de CPU ni garanteix temps de resposta idèntics. No s'afirma que un algoritme sigui millor en tots els casos.
 
-HAProxy comprova `/ready` cada 2 segons i retira un backend després de dos errors; el reincorpora després de dues comprovacions correctes. Els timeouts poden allargar aquesta detecció. `retry-on conn-failure` i `option redispatch 1` permeten provar un altre backend quan falla la connexió inicial, sense configurar reintents de respostes HTTP o operacions ja enviades. Una petició que ja estava en execució durant una caiguda pot fallar: no hi ha una garantia absoluta de zero errors.
+Nginx Open Source usa **detecció passiva de fallades**: `max_fails=1 fail_timeout=5s` marca temporalment un servidor com a no disponible quan una petició detecta un error de connexió o timeout. Després de 5 s es pot tornar a provar amb trànsit real. No fa sondes actives periòdiques a `/ready`; Docker continua fent aquest healthcheck, però Nginx no llegeix el seu resultat.
+
+`proxy_next_upstream error timeout` permet passar a un altre backend, amb un màxim d'intents igual al nombre de rèpliques i un pressupost de reintents de 5 s. No activam `non_idempotent`: Nginx no reenvia a un altre backend un POST que ja s'ha enviat. Tampoc reintentam respostes HTTP 5xx de l'aplicació. Una petició en curs pot fallar durant una avaria; no hi ha garantia absoluta de zero errors.
+
+La zona compartida `zone web_backends 64k` comparteix l'estat entre els dos workers Nginx. `resolver 127.0.0.11 valid=5s` i `resolve` actualitzen els noms Docker sense reiniciar el balancejador quan canvien les IP de les webs.
 
 La UI mostra separadament **la rèplica que ha servit l'HTML** i **la darrera petició manual**. Cada resposta inclou `X-Instance-ID`, `X-Environment` i un `X-Request-ID`. Les consultes automàtiques i els recursos estàtics també passen pel balancejador; no s'ha d'esperar que dos clics consecutius recorrin una seqüència exacta si hi ha altre trànsit.
 
 ### Abast de l'alta disponibilitat
 
-Prod tolera la pèrdua d'una rèplica web i reinicia els processos que fallen. Les rèpliques comparteixen les dependències del seu entorn. **HAProxy, PostgreSQL, Redis, MinIO i el host són instàncies úniques**: aquesta és una simulació de tolerància a fallades de la capa web en un sol host, no una arquitectura distribuïda sense punts únics de fallada. Dev permet que les rèpliques quedin aturades. La monitorització pot caure a qualsevol entorn sense aturar la web.
+Prod tolera la pèrdua d'una rèplica web i reinicia els processos que fallen. Les rèpliques comparteixen les dependències del seu entorn. **Nginx, PostgreSQL, Redis, MinIO i el host són instàncies úniques**: aquesta és una simulació de tolerància a fallades de la capa web en un sol host, no una arquitectura distribuïda sense punts únics de fallada. Dev permet que les rèpliques quedin aturades. La monitorització pot caure a qualsevol entorn sense aturar la web.
 
 ## Aplicació, dades i MinIO
 
@@ -108,19 +114,21 @@ La comunitat MinIO va passar a distribuir codi font. El Dockerfile compila el ta
 | Ruta o component | Què comprova |
 | --- | --- |
 | `/health` | El procés web respon. |
-| `/ready` | PostgreSQL respon i la taula és accessible; HAProxy i Docker la fan servir. |
+| `/ready` | PostgreSQL respon i la taula és accessible; Docker la fa servir com a healthcheck de la web. |
 | `/status` | PostgreSQL, Redis si està configurat, i MinIO; 503 si falla una dependència. La UI ho consulta cada 5 s. |
 | `/metrics` | Mètriques HTTP i estat actual de les dependències per a Prometheus. |
 | PostgreSQL / Redis | Consulta SQL autenticada / `PING` autenticat. |
 | MinIO / Loki / Alloy / Grafana / Prometheus / Alertmanager | Endpoint HTTP de salut o disponibilitat. |
-| HAProxy / proxy Docker | Endpoint HTTP local / `/_ping` de Docker a través del proxy. |
+| Nginx / proxy Docker | Endpoint HTTP local / `/_ping` de Docker a través del proxy. |
 | cAdvisor / Mailpit | Healthcheck inclòs en la imatge. |
 
-`/ready` no exigeix Redis ni MinIO: una avaria compartida d'aquests serveis no ha de retirar totes les webs del balancejador. La UI pot continuar informant de l'avaria. `unhealthy` no significa reinici automàtic: la política Docker actua quan el procés acaba, i HAProxy controla l'encaminament.
+`/ready` no exigeix Redis ni MinIO: una avaria compartida d'aquests serveis no ha de marcar totes les webs com a no preparades. La UI pot continuar informant de l'avaria. `unhealthy` no significa reinici automàtic: la política Docker actua quan el procés acaba, i Nginx controla l'encaminament.
 
 ## Mètriques i logs a Grafana
 
-Grafana es provisiona automàticament amb les fonts **Prometheus** i **Loki**, i el dashboard **Xarxes Avançades · Pràctica 2** (`/d/xxaa2`). Inclou rèpliques disponibles, dependències, peticions, latència p95, CPU, memòria i dos panells de logs.
+Hi ha **30 contenidors: 14 dev i 16 prod**. La substitució d'HAProxy per Nginx incorpora un exporter oficial per entorn (`nginx/nginx-prometheus-exporter:1.5.1`, límit 64 MiB). Nginx OSS exposa `/stub_status` al port intern 8082; l'exporter converteix els comptadors reals de connexions i peticions al format Prometheus, al port intern 9113. Cap dels dos ports es publica al host. `up{job="nginx"}` comprova l'exporter i `nginx_up` comprova que aquest pot consultar Nginx. L'exporter mínim no inclou shell ni healthcheck Docker: la seva disponibilitat es comprova a Prometheus. No és una dependència de funcionament de la web. El comptador global de Nginx inclou també les consultes internes de salut i stub_status; per això no coincideix exactament amb el comptador HTTP de Flask.
+
+Grafana es provisiona automàticament amb les fonts **Prometheus** i **Loki**, i el dashboard **Xarxes Avançades · Pràctica 2** (`/d/xxaa2`). Inclou rèpliques disponibles, dependències, peticions, latència p95, CPU, memòria, disponibilitat i peticions de Nginx, i dos panells de logs.
 
 Prometheus consulta els targets cada 10 s. cAdvisor llegeix els comptadors reals dels contenidors; no es generen valors simulats. La CPU es representa com a percentatge d'un nucli: pot superar 100% si un contenidor utilitza més d'un nucli. La memòria es mostra en bytes i s'alerta en relació amb el límit assignat. cAdvisor té accés privilegiat de lectura a l'estat del host per obtenir aquestes mètriques; aquest accés es reserva al laboratori. Les mètriques es filtren per l'etiqueta de l'entorn.
 
@@ -130,7 +138,7 @@ El recorregut dels logs és:
 stdout/stderr → driver json-file de Docker → Alloy → Loki → Grafana
 ```
 
-La web genera JSON amb ruta, mètode, codi HTTP, durada, entorn, rèplica i identificador de petició. No registra el text de les notes ni contrasenyes. Els noms de ruta normalitzats eviten etiquetes de mètriques diferents per cada URL desconeguda. HAProxy i els altres serveis també aporten els seus logs.
+La web genera JSON amb ruta, mètode, codi HTTP, durada, entorn, rèplica i identificador de petició. No registra el text de les notes ni contrasenyes. Els noms de ruta normalitzats eviten etiquetes de mètriques diferents per cada URL desconeguda. Nginx i els altres serveis també aporten els seus logs.
 
 Alloy descobreix els contenidors amb etiquetes `xxaa.project=practica2` i `xxaa.environment`. Accedeix a Docker a través d'un proxy que permet lectures i bloqueja `POST`; el socket no és accessible a la web. El proxy pot llegir metadades del daemon: el filtre d'entorn d'Alloy organitza la recollida, no és una frontera de seguretat entre administradors del host.
 
@@ -161,6 +169,7 @@ El recorregut és `Prometheus → Alertmanager → Mailpit:1025 → bústia web`
 | `WebReplicaDown` | `up{job="web"} == 0` | 1 min |
 | `InsufficientWebReplicas` | Menys de 2 a dev o 3 a prod | 1 min |
 | `DependencyDown` | `web_dependency_up == 0` | 1 min |
+| `NginxDown` | `nginx_up == 0` | 1 min |
 | `TargetDown` | Un altre target no respon | 1 min |
 | `ContainerHighCPU` | Més de 80% d'un nucli, mitjana de 2 min | 1 min |
 | `ContainerHighMemory` | Més de 85% del límit de memòria | 1 min |
@@ -189,6 +198,7 @@ Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un v
 | `make validate` | Format i validació dels dos desplegaments. |
 | `make unit ENV=prod` | Proves unitàries dins la imatge. |
 | `make test` | HTTP, balanceig, aïllament, Redis, MinIO, mètriques i consulta de logs a través de Grafana. |
+| `make test-nginx` | Força una IP nova a una web i comprova la resolució DNS sense recarregar Nginx; distingeix `nginx_up` de `up` de l’exporter. |
 | `make test-ha` | Caiguda d'una rèplica prod, reinici automàtic, dev sense reinici i Redis degradat. |
 | `make test-persistence` | Recrea PostgreSQL i MinIO de prod; comprova una nota per SQL i un objecte únic via S3. |
 | `make test-monitoring` | Atura tota la monitorització de cada entorn i comprova que la web i les dades continuen. |
@@ -196,7 +206,7 @@ Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un v
 | `make credentials` | Mostra credencials d'accés localment. |
 | `make package` | Genera i comprova `dist/XXAA_2.zip`, amb manifest de hashes i historial de commits. |
 
-Les proves d'integració escriuen notes identificables i poden interrompre temporalment components del laboratori; restauren els contenidors aturats amb blocs `finally`. No executis alhora dues proves de fallades ni un `apply`. Si s'interromp el procés de prova amb una terminació forçada, usa `make start` i `make up`.
+Les proves d'integració escriuen notes identificables i poden interrompre temporalment components del laboratori; restauren els contenidors aturats amb blocs `finally`. La prova `test-nginx` reserva temporalment una IP amb un contenidor auxiliar que elimina en acabar. No executis alhora dues proves de fallades ni un `apply`. Si s'interromp el procés de prova amb una terminació forçada, usa `make start` i `make up`.
 
 **Resultats reals i captures:** [docs/resultats.md](docs/resultats.md). Les sortides datades són a `docs/evidencies/`. [Guió de defensa](docs/defensa.md).
 
@@ -241,7 +251,7 @@ Eina: OpenAI Codex, assistent basat en GPT-6. Ús: interpretació dels requisits
 ### Referències
 
 - [Provider Docker: contenidors](https://registry.terraform.io/providers/kreuzwerker/docker/4.6.0/docs/resources/container).
-- [HAProxy: backends i algoritmes](https://www.haproxy.com/documentation/haproxy-configuration-tutorials/proxying-essentials/configuration-basics/backends/).
+- [Nginx: upstreams, round-robin i resolució DNS](https://nginx.org/en/docs/http/ngx_http_upstream_module.html), [reintents del proxy](https://nginx.org/en/docs/http/ngx_http_proxy_module.html#proxy_next_upstream) i [exporter oficial Prometheus](https://github.com/nginx/nginx-prometheus-exporter).
 - [Prometheus: configuració d'Alertmanager i email](https://prometheus.io/docs/alerting/latest/configuration/).
 - [cAdvisor: mètriques de contenidors](https://github.com/google/cadvisor).
 - [Alloy: descoberta Docker](https://grafana.com/docs/alloy/latest/reference/components/discovery/discovery.docker/) i [lectura de logs](https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.docker/).

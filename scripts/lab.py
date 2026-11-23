@@ -67,7 +67,7 @@ def main():
         elif args.action == 'seed': seed(env)
         elif args.action == 'status': status(env)
         elif args.action == 'down':
-            services = ('web','lb','db','redis','minio','prometheus','grafana','loki','alloy','cadvisor','alertmanager','mailpit','socket_proxy')
+            services = ('web','lb','db','redis','minio','prometheus','grafana','loki','alloy','cadvisor','alertmanager','mailpit','socket_proxy','nginx_exporter')
             targets = ['-target=module.environment.module.' + name for name in services]
             terraform(env, 'destroy', '-auto-approve', '-input=false', *targets)
             print(f'{env}: contenidors retirats; es conserven volums, xarxes, imatges i estat Terraform.')

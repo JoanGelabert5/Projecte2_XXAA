@@ -1,0 +1,5 @@
+Execució UTC: 2026-11-23T11:02:21.919892+00:00
+PASS dev: tota la monitorització aturada; web, PostgreSQL, caché configurada i MinIO operatius.
+PASS prod: tota la monitorització aturada; web, PostgreSQL, caché configurada i MinIO operatius.
+PASS: monitorització reiniciada als dos entorns.
+RESULTAT: PASS

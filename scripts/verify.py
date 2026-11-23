@@ -65,6 +65,8 @@ def metrics_and_logs(env):
     wait_until(lambda: query(env,'up') and all(x['value'][1]=='1' for x in query(env,'up')),label=f'{env}: targets Prometheus')
     assert query(env,'container_memory_working_set_bytes{name!=""}'), 'Manca memòria real de contenidors'
     wait_until(lambda: query(env,'rate(container_cpu_usage_seconds_total{name!=""}[1m])'),label='CPU cAdvisor')
+    wait_until(lambda: query(env,'nginx_up') and all(x['value'][1]=='1' for x in query(env,'nginx_up')),label='Nginx disponible segons exporter')
+    assert query(env,'nginx_http_requests_total'), 'Manquen mètriques Nginx'
     get(env,'grafana','/api/health')
     dash=get(env,'grafana','/api/dashboards/uid/xxaa2',auth=True)
     assert any(p['type']=='logs' for p in dash['dashboard']['panels'])
@@ -75,7 +77,10 @@ def metrics_and_logs(env):
     path='/api/datasources/proxy/uid/loki/loki/api/v1/query_range?'+urlencode({'query':logquery,'limit':10})
     logs=wait_until(lambda: get(env,'grafana',path,auth=True)['data']['result'],label=f'log {rid} a Grafana')
     assert logs
-    report(f'PASS {env}: mètriques CPU/memòria, tots els targets UP, dashboard i log correlacionat a Grafana ({rid}).')
+    proxyquery='{environment="'+env+'",service="lb"} |= "'+rid+'"'
+    proxypath='/api/datasources/proxy/uid/loki/loki/api/v1/query_range?'+urlencode({'query':proxyquery,'limit':10})
+    wait_until(lambda: get(env,'grafana',proxypath,auth=True)['data']['result'],label='log Nginx correlacionat')
+    report(f'PASS {env}: mètriques CPU/memòria, Nginx UP amb comptador HTTP, tots els targets UP, dashboard i logs web/Nginx correlacionats a Grafana ({rid}).')
 
 def smoke():
     markers={}
@@ -86,6 +91,7 @@ def smoke():
         assert max(counts.values())-min(counts.values())<=1, counts
         html=get(env,'web','/')
         assert 'HTML servit per xxaa2-'+env in html
+        assert request(env,'web','/api/instance')[2].get('Server','').lower()=='nginx', 'El frontal no és Nginx'
         code,asset,headers=request(env,'web','/assets/banner.svg')
         assert code==200 and '<svg' in asset and headers['X-Asset-Store']=='minio'
         marker=f'Evidència {env} · il·lusió 😀 {uuid.uuid4().hex[:10]}'
@@ -110,14 +116,20 @@ def ha():
     wait_web('prod')
     try:
         docker('stop',name)
-        time.sleep(6)
+        # Primer trànsit immediat: Nginx ha de detectar la fallada passivament.
         counts=Counter(get('prod','web','/api/instance')['instance'] for _ in range(24))
         assert name not in counts and len(counts)==2,counts
+        marker='POST amb una rèplica caiguda '+uuid.uuid4().hex
+        code,note,_=request('prod','web','/api/notes',data={'content':marker})
+        assert code==201 and sum(n['content']==marker for n in get('prod','web','/api/notes')['notes'])==1
+        report('PASS: POST durant la caiguda desat una vegada i llegit correctament.')
         report(f'PASS: una rèplica prod aturada; 24/24 peticions HTTP 200 a {dict(counts)}.')
     finally:
         docker('start',name)
         wait_web('prod')
     wait_until(lambda: all(x['value'][1]=='1' for x in query('prod','up{job="web"}')),label='recuperació 3 rèpliques')
+    wait_until(lambda: name in {get('prod','web','/api/instance')['instance'] for _ in range(12)},label='Nginx reincorpora la rèplica després de fail_timeout')
+    report('PASS: Nginx torna a enviar peticions a la rèplica recuperada.')
     before=int(docker('inspect',name,'--format','{{.RestartCount}}'))
     try:
         # La sortida del procés s'origina dins el contenidor. docker stop/kill és una ordre administrativa.
@@ -140,7 +152,7 @@ def ha():
         assert state[0]==503 and state[1]['services']['cache']=='disconnected'
         notes=get('prod','web','/api/notes')
         assert notes['source']=='postgresql' and notes['cache']=='unavailable'
-        report('PASS: Redis caigut es reflecteix a /status, però HAProxy manté la web operativa amb PostgreSQL.')
+        report('PASS: Redis caigut es reflecteix a /status, però Nginx manté la web operativa amb PostgreSQL.')
     finally:
         docker('start','xxaa2-prod-redis');wait_web('prod')
 
@@ -184,7 +196,7 @@ print('objecte verificat')
     report(f'PASS: MinIO recreat {old[:12]} → {new[:12]}; objecte únic {key} conservat al volum.')
 
 def monitoring():
-    services=('prometheus','grafana','loki','alloy','cadvisor','alertmanager','socket-proxy','mailpit')
+    services=('prometheus','grafana','loki','alloy','cadvisor','alertmanager','socket-proxy','mailpit','nginx-exporter')
     for env in ('dev','prod'):
         names=[f'xxaa2-{env}-{s}' for s in services]
         try:
@@ -221,9 +233,47 @@ def alert():
     resolved=wait_until(lambda: [m for m in get(env,'mailpit','/api/v1/messages').get('messages',[]) if m['ID'] not in before_recovery_ids and 'RESOLVED' in m['Subject'] and 'WebReplicaDown' in m['Subject']],timeout=90,label='correu de recuperació')
     report('PASS: rèplica recuperada, alerta resolta i correu RESOLVED capturat.')
 
+
+def nginx():
+    """Comprova DNS amb canvi real d'IP i distingeix salut del proxy/exporter."""
+    env='prod';name='xxaa2-prod-web-1';network='xxaa2-prod-front'
+    def address():
+        return json.loads(docker('inspect',name))[0]['NetworkSettings']['Networks'][network]['IPAddress']
+    wait_web(env)
+    old_ip=address();lb_id=docker('inspect','xxaa2-prod-lb','--format','{{.Id}}')
+    holder='xxaa2-dns-probe-'+uuid.uuid4().hex[:8]
+    try:
+        # Reserva temporalment l'IP antiga per forçar una IP diferent en recrear la web.
+        docker('network','disconnect',network,name)
+        docker('run','-d','--rm','--name',holder,'--network',network,'--ip',old_ip,'--memory','64m',
+               'xxaa2-web:prod','python','-c','import time; time.sleep(180)')
+        proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color',
+                            '-replace=module.environment.module.web[0].docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+        assert proc.returncode==0,proc.stderr[-2000:]
+        new_ip=address();assert new_ip!=old_ip,(old_ip,new_ip)
+        wait_until(lambda: name in {get(env,'web','/api/instance')['instance'] for _ in range(12)},label='DNS Nginx amb IP nova')
+        assert docker('inspect','xxaa2-prod-lb','--format','{{.Id}}')==lb_id
+        report(f'PASS: web recreada amb IP {old_ip} → {new_ip}; Nginx la reincorpora sense recrear ni recarregar el balancejador.')
+    finally:
+        subprocess.run(['docker','rm','-f',holder],capture_output=True)
+        # Si apply falla abans de recrear-la, restableix la connexió temporalment retirada.
+        current=subprocess.run(['docker','inspect',name],capture_output=True,text=True)
+        if current.returncode==0 and network not in json.loads(current.stdout)[0]['NetworkSettings']['Networks']:
+            docker('network','connect','--alias','web-1',network,name)
+    try:
+        docker('stop','xxaa2-prod-lb')
+        wait_until(lambda: any(x['value'][1]=='0' for x in query(env,'nginx_up')),label='nginx_up=0')
+        assert all(x['value'][1]=='1' for x in query(env,'up{job="nginx"}'))
+        report('PASS: Nginx aturat → nginx_up=0 mentre l exporter continua UP; la regla NginxDown pot distingir la fallada.')
+    finally:
+        docker('start','xxaa2-prod-lb')
+        wait_web(env)
+    wait_until(lambda: query(env,'nginx_up') and all(x['value'][1]=='1' for x in query(env,'nginx_up')),label='Nginx recuperat')
+    report('PASS: Nginx recuperat amb nginx_up=1.')
+
 if __name__=='__main__':
     action=sys.argv[1] if len(sys.argv)>1 else 'smoke'
-    if action not in ('smoke','ha','persistence','monitoring','alert'): raise SystemExit('Prova desconeguda')
+    if action not in ('smoke','ha','persistence','monitoring','alert','nginx'): raise SystemExit('Prova desconeguda')
     folder=ROOT/'docs/evidencies';folder.mkdir(parents=True,exist_ok=True)
     path=folder/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+action+'.txt')
     class Tee:

@@ -16,7 +16,7 @@ Mostra `infra/environments/dev/terraform.tfvars`, el de prod, `infra/modules/env
 
 Obre les dues webs, ports 8080 i 8081. Mostra entorn, rèplica que ha servit l'HTML i botó per fer una altra petició.
 
-«HAProxy comprova activament `/ready`, resol els noms de Docker i exposa mètriques. Round-robin reparteix entre rèpliques equivalents que processen peticions curtes. No necessitam sessions persistents: l'estat es comparteix en serveis externs. Least-connections seria útil amb connexions llargues o durades molt desiguals.»
+«Nginx usa detecció passiva de fallades, resol els noms de Docker i exposa comptadors a stub_status. Un exporter oficial els tradueix per a Prometheus. El healthcheck Docker consulta /ready, però Nginx no fa sondes actives a aquesta ruta. Round-robin reparteix entre rèpliques equivalents que processen peticions curtes. No necessitam sessions persistents: l'estat es comparteix en serveis externs. Least-connections seria útil amb connexions llargues o durades molt desiguals.»
 
 ```bash
 for i in $(seq 1 9); do curl -fsS http://127.0.0.1:8081/api/instance; done
@@ -41,7 +41,7 @@ El CLI Redis obté l'autenticació de l'entorn del contenidor; no cal escriure c
 
 ## 4. CPU, memòria i logs (3 min)
 
-Obre Grafana prod al port 3001 i el dashboard `/d/xxaa2`. Mostra els gràfics de CPU i memòria per contenidor, les peticions per rèplica i la latència.
+Obre Grafana prod al port 3001 i el dashboard `/d/xxaa2`. Mostra els gràfics de CPU i memòria per contenidor, les peticions per rèplica, la latència i els panells Nginx del final. Hi ha 30 contenidors: els dos exporters tradueixen stub_status al format Prometheus.
 
 «cAdvisor obté CPU i memòria de Docker/cgroups. Prometheus recull els valors cada 10 segons. La CPU és percentatge d'un nucli i la memòria està limitada per contenidor.»
 
@@ -51,7 +51,7 @@ Al panell de logs o a Explore, font Loki:
 {environment="prod", service="web"} | json
 ```
 
-Fes una consulta a la web i cerca el `request_id`. Mostra també logs d'HAProxy:
+Fes una consulta a la web i cerca el `request_id`. Mostra també logs d'Nginx:
 
 ```logql
 {environment="prod", service="lb"}
@@ -90,7 +90,7 @@ make test-persistence
 make test-monitoring
 ```
 
-«La primera prova canvia l'ID del contenidor PostgreSQL, conserva el volum i verifica la nota per SQL directe. També recrea MinIO i comprova que un objecte únic continua al bucket; aquest objecte no el genera la inicialització. La segona atura tota la monitorització, als dos entorns, i comprova que la web continua. Quan la monitorització és fora de servei no garantim nous avisos.»
+«La primera prova canvia l'ID del contenidor PostgreSQL, conserva el volum i verifica la nota per SQL directe. També recrea MinIO i comprova que un objecte únic continua al bucket; aquest objecte no el genera la inicialització. La segona atura tota la monitorització, inclòs l’exporter Nginx, als dos entorns, i comprova que la web continua. Quan la monitorització és fora de servei no garantim nous avisos.»
 
 ## Preguntes que has de poder respondre
 
@@ -105,3 +105,18 @@ make test-monitoring
 - **Per què no s'elimina el volum amb `down`?** Protegim les dades amb `prevent_destroy`; `down` retira contenidors de forma dirigida. `up` els recrea sobre els volums conservats.
 - **On són les credencials?** Als fitxers locals exclosos de Git. L'estat Terraform també pot contenir secrets i queda exclòs.
 - **Què hem verificat de debò?** Mostra les evidències datades. La configuració de retenció no equival a haver esperat set dies ni una captura SMTP prova entrega a Gmail.
+
+## Detalls específics de Nginx
+
+- `upstream web_backends` defineix els servidors; sense `least_conn`, `ip_hash` ni un altre mètode, Nginx aplica round-robin amb pesos iguals.
+- `max_fails=1 fail_timeout=5s` fa detecció passiva. Una petició real detecta la fallada; no hi ha sondes actives de Nginx a `/ready`.
+- La zona compartida conserva estat entre workers. El resolver Docker i `resolve` actualitzen IPs sense una recàrrega manual.
+- `proxy_next_upstream error timeout` permet un altre intent segons les condicions del proxy. `non_idempotent` no està activat: un POST ja enviat no es repeteix en un altre backend. Una petició en curs encara pot fallar.
+- El Docker healthcheck de Nginx consulta `/health` al port intern 8082. L'exporter consulta `/stub_status`. Els ports 8082 i 9113 no es publiquen al host.
+- `up{job="nginx"}` indica si Prometheus arriba a l'exporter; `nginx_up` indica si l'exporter arriba a Nginx. Una regla específica vigila el segon valor.
+
+```bash
+make test-nginx
+```
+
+Aquesta prova recrea una rèplica amb una IP diferent i comprova que Nginx hi torna a enviar peticions sense reiniciar el balancejador. Després atura breument Nginx per verificar `nginx_up=0` amb l'exporter encara UP, i el restaura. Executa-la separada de les altres proves de fallades.

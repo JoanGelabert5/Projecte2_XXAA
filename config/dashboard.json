@@ -1,6 +1,6 @@
 {
   "uid": "xxaa2",
-  "title": "Xarxes Avançades · Pràctica 2",
+  "title": "Xarxes Avan\u00e7ades \u00b7 Pr\u00e0ctica 2",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "10s",
@@ -11,7 +11,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "Rèpliques web disponibles",
+      "title": "R\u00e8pliques web disponibles",
       "type": "stat",
       "gridPos": {
         "x": 0,
@@ -69,7 +69,7 @@
     },
     {
       "id": 3,
-      "title": "Dependències disponibles",
+      "title": "Depend\u00e8ncies disponibles",
       "type": "stat",
       "gridPos": {
         "x": 12,
@@ -156,7 +156,7 @@
     },
     {
       "id": 6,
-      "title": "Memòria per contenidor",
+      "title": "Mem\u00f2ria per contenidor",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -185,7 +185,7 @@
     },
     {
       "id": 7,
-      "title": "Peticions per rèplica",
+      "title": "Peticions per r\u00e8plica",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -214,7 +214,7 @@
     },
     {
       "id": 8,
-      "title": "Latència p95",
+      "title": "Lat\u00e8ncia p95",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -243,7 +243,7 @@
     },
     {
       "id": 9,
-      "title": "Logs centralitzats · tots els serveis",
+      "title": "Logs centralitzats \u00b7 tots els serveis",
       "type": "logs",
       "gridPos": {
         "x": 0,
@@ -305,6 +305,82 @@
         "showTime": true,
         "wrapLogMessage": true,
         "sortOrder": "Descending"
+      }
+    },
+    {
+      "id": 11,
+      "title": "Nginx disponible",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 42
+      },
+      "targets": [
+        {
+          "expr": "nginx_up",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
+      }
+    },
+    {
+      "id": 12,
+      "title": "Peticions Nginx per segon",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 42
+      },
+      "targets": [
+        {
+          "expr": "rate(nginx_http_requests_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "area"
       }
     }
   ]

@@ -1,0 +1,5 @@
+Execució UTC: 2026-11-23T11:01:32.119806+00:00
+PASS: web recreada amb IP 172.26.0.4 → 172.26.0.7; Nginx la reincorpora sense recrear ni recarregar el balancejador.
+PASS: Nginx aturat → nginx_up=0 mentre l exporter continua UP; la regla NginxDown pot distingir la fallada.
+PASS: Nginx recuperat amb nginx_up=1.
+RESULTAT: PASS

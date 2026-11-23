@@ -44,3 +44,10 @@ groups:
         labels: {severity: warning}
         annotations:
           summary: 'Proporció de respostes HTTP 5xx superior al llindar'
+      - alert: NginxDown
+        expr: nginx_up == 0
+        for: ${duration}
+        labels: {severity: critical}
+        annotations:
+          summary: 'Nginx no respon a stub_status'
+          description: 'L exporter funciona però no pot consultar el balancejador durant ${duration}.'

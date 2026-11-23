@@ -1,0 +1,69 @@
+user nginx;
+worker_processes 2;
+error_log /dev/stderr warn;
+pid /var/run/nginx.pid;
+
+events {
+  worker_connections 1024;
+}
+
+http {
+  include /etc/nginx/mime.types;
+  default_type application/octet-stream;
+  server_tokens off;
+  log_format proxy_json escape=json
+    '{"event":"proxy_request","environment":"${environment}",'
+    '"method":"$request_method","uri":"$uri","status":$status,'
+    '"upstream":"$upstream_addr","upstream_status":"$upstream_status",'
+    '"duration_seconds":$request_time,"request_id":"$upstream_http_x_request_id"}';
+  access_log /dev/stdout proxy_json;
+
+  upstream web_backends {
+    # Round-robin és el mètode per defecte: tots els servidors tenen pes 1.
+    # La zona comparteix estat de repartiment i fallades entre workers.
+    zone web_backends 64k;
+    resolver 127.0.0.11 valid=5s ipv6=off;
+    resolver_timeout 1s;
+%{ for name in web_names ~}
+    server ${name}:5000 resolve max_fails=1 fail_timeout=5s;
+%{ endfor ~}
+  }
+
+  server {
+    listen 8080;
+    client_max_body_size 8k;
+    location / {
+      proxy_pass http://web_backends;
+      proxy_http_version 1.1;
+      proxy_set_header Connection "";
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_connect_timeout 2s;
+      proxy_read_timeout 15s;
+      proxy_send_timeout 15s;
+      # No activar non_idempotent: un POST ja enviat no s'ha de repetir.
+      # Les respostes HTTP 5xx de l'app es conserven, sense reintentar-les.
+      proxy_next_upstream error timeout;
+      proxy_next_upstream_tries ${length(web_names)};
+      proxy_next_upstream_timeout 5s;
+    }
+  }
+
+  # Port intern, sense publicació al host. No genera logs de les consultes de salut.
+  server {
+    listen 8082;
+    access_log off;
+    location = /health {
+      default_type text/plain;
+      return 200 "OK\n";
+    }
+    location = /stub_status {
+      stub_status;
+    }
+    location / {
+      return 404;
+    }
+  }
+}

@@ -1,0 +1,5 @@
+Execució UTC: 2026-11-23T10:59:44.275696+00:00
+PASS dev: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {'xxaa2-dev-web-2': 6, 'xxaa2-dev-web-1': 6}.
+PASS dev: mètriques CPU/memòria, Nginx UP amb comptador HTTP, tots els targets UP, dashboard i logs web/Nginx correlacionats a Grafana (a412b2c7834242c894b29b0aed36c68e).
+PASS prod: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {'xxaa2-prod-web-3': 6, 'xxaa2-prod-web-1': 6, 'xxaa2-prod-web-2': 6}.
+RESULTAT: FAIL — Nginx no disponible segons exporter

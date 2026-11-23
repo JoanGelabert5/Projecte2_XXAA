@@ -1,6 +1,6 @@
 # Execucions de desenvolupament
 
-Aquestes sortides són anteriors a les proves finals referenciades a `../../resultats.md`. Es conserven per traçabilitat.
+Aquestes sortides són anteriors a les proves finals referenciades a `../../../resultats-haproxy.md`. Es conserven per traçabilitat.
 
 - `100640Z-ha`: un error de connexió inicial podia retornar HTTP 503 abans que el healthcheck retiràs la rèplica. Corregit amb redistribució d’HAProxy per fallada de connexió.
 - `101545Z-ha`: el test emprava `docker kill`, que es considera una aturada administrativa. Corregit per finalitzar el procés Gunicorn dins el contenidor i verificar el comptador de reinicis.

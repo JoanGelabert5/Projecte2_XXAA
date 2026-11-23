@@ -1,0 +1,8 @@
+Execució UTC: 2026-11-23T11:01:14.091142+00:00
+PASS: POST durant la caiguda desat una vegada i llegit correctament.
+PASS: una rèplica prod aturada; 24/24 peticions HTTP 200 a {'xxaa2-prod-web-3': 12, 'xxaa2-prod-web-2': 12}.
+PASS: Nginx torna a enviar peticions a la rèplica recuperada.
+PASS: Docker reinicia automàticament prod quan finalitza el procés Gunicorn dins el contenidor.
+PASS: dev no força reinici ni alta disponibilitat; la rèplica aturada es manté aturada.
+PASS: Redis caigut es reflecteix a /status, però Nginx manté la web operativa amb PostgreSQL.
+RESULTAT: PASS
