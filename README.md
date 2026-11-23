@@ -6,10 +6,11 @@ Les alertes s'envien per SMTP a **Mailpit**, un servidor dins Docker, i es consu
 
 ## Arrencada
 
-Requisits: Linux amb Docker Engine accessible a `/var/run/docker.sock`, Terraform 1.7 o posterior (inferior a 2), Python 3 i Make. Recomanat: 8 GB de RAM disponibles i uns 10 GB de disc per a imatges i compilació. La primera arrencada necessita Internet per descarregar imatges, el provider i compilar MinIO. Les dependències Python s'instal·len dins la imatge.
+Requisits: Linux amb Docker Engine accessible a `/var/run/docker.sock`, Terraform 1.7 o posterior (inferior a 2), Python 3 i Make. Recomanat: 8 GB de RAM disponibles i uns 10 GB de disc per a imatges i compilació. En un Ubuntu nou, Make es pot instal·lar amb `sudo apt install make`; en aquest ordinador ja hi ha una còpia local a `~/.local/bin/make`. La primera arrencada necessita Internet per descarregar imatges, el provider i compilar MinIO. Les dependències Python s'instal·len dins la imatge.
 
 ```bash
 cd ~/Escritorio/XXAA_2
+export PATH="$HOME/.local/bin:$PATH"
 make up
 make status
 make credentials
@@ -189,7 +190,7 @@ Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un v
 | `make unit ENV=prod` | Proves unitàries dins la imatge. |
 | `make test` | HTTP, balanceig, aïllament, Redis, MinIO, mètriques i consulta de logs a través de Grafana. |
 | `make test-ha` | Caiguda d'una rèplica prod, reinici automàtic, dev sense reinici i Redis degradat. |
-| `make test-persistence` | Recrea PostgreSQL de prod amb Terraform i comprova la nota per SQL directe. |
+| `make test-persistence` | Recrea PostgreSQL i MinIO de prod; comprova una nota per SQL i un objecte únic via S3. |
 | `make test-monitoring` | Atura tota la monitorització de cada entorn i comprova que la web i les dades continuen. |
 | `make test-alert` | Alerta SMTP i notificació de resolució a Mailpit. |
 | `make credentials` | Mostra credencials d'accés localment. |

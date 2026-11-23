@@ -1,0 +1,54 @@
+test_assets_only_fetch_allowed_objects (test_app.AppTests.test_assets_only_fetch_allowed_objects) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/assets/<name>", "status": 404, "duration_ms": 0.1, "request_id": "1b5eb5f4b01b4019ab606801a74d8365"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/assets/<name>", "status": 200, "duration_ms": 0.19, "request_id": "88c23dbb1ef34eaabc1510ceecd431e9"}
+ok
+test_cache_failure_does_not_remove_web_from_load_balancer (test_app.AppTests.test_cache_failure_does_not_remove_web_from_load_balancer) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 503, "duration_ms": 0.25, "request_id": "432984cc92cf49d6932c16338211d826"}
+ok
+test_cache_failure_falls_back_to_database (test_app.AppTests.test_cache_failure_falls_back_to_database) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.23, "request_id": "2e9b730c146d45a28df1ee569e0bcfca"}
+ok
+test_cache_hit_avoids_database (test_app.AppTests.test_cache_hit_avoids_database) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.07, "request_id": "23d0db5f3ab84c1d9fedef4e2d2dc504"}
+ok
+test_cache_miss_fills_cache_with_ttl (test_app.AppTests.test_cache_miss_fills_cache_with_ttl) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.5, "request_id": "7e9ca32f0acc4d49a7ddcd25675459ae"}
+ok
+test_database_failure_returns_503_without_cache (test_app.AppTests.test_database_failure_returns_503_without_cache) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 503, "duration_ms": 0.06, "request_id": "5b848563a7ed40648603d557c763ec34"}
+ok
+test_db_failure_and_recovery_are_rechecked (test_app.AppTests.test_db_failure_and_recovery_are_rechecked) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 503, "duration_ms": 0.08, "request_id": "5db96b39dd304588a6630865194dbaa3"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 200, "duration_ms": 0.2, "request_id": "c77293571ea445cf96a3fee5974319f7"}
+ok
+test_dev_status_does_not_need_redis (test_app.AppTests.test_dev_status_does_not_need_redis) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 200, "duration_ms": 0.25, "request_id": "810d9df142a54d2fb61caa1b3b1db6d6"}
+ok
+test_failed_cache_write_still_returns_notes (test_app.AppTests.test_failed_cache_write_still_returns_notes) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.28, "request_id": "4b7c1db0e06c41cea0ce0bfd0b2a73f7"}
+ok
+test_failed_insert_does_not_invalidate_cache (test_app.AppTests.test_failed_insert_does_not_invalidate_cache) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 503, "duration_ms": 0.12, "request_id": "52da7f1a28434ab29d4236b6bde68095"}
+ok
+test_index_still_loads_when_services_fail (test_app.AppTests.test_index_still_loads_when_services_fail) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/", "status": 200, "duration_ms": 2.72, "request_id": "20f5f312d9b04ddebca4f68899005737"}
+ok
+test_insert_is_parameterized_and_invalidates_cache_after_commit (test_app.AppTests.test_insert_is_parameterized_and_invalidates_cache_after_commit) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 201, "duration_ms": 0.46, "request_id": "4e5b410e6a804cd1b16cb3e3690e4fa0"}
+ok
+test_instance_visible_in_page_json_and_header (test_app.AppTests.test_instance_visible_in_page_json_and_header) ... {"event": "http_request", "environment": "dev", "instance": "replica-test", "method": "GET", "route": "/", "status": 200, "duration_ms": 1.32, "request_id": "1a46868d7fe545a6b68b45fa90d6af9f"}
+{"event": "http_request", "environment": "dev", "instance": "replica-test", "method": "GET", "route": "/api/instance", "status": 200, "duration_ms": 0.04, "request_id": "b278db3d7b0d4f00b3af25c7bc2892e9"}
+ok
+test_invalidation_failure_keeps_successful_insert (test_app.AppTests.test_invalidation_failure_keeps_successful_insert) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 201, "duration_ms": 0.27, "request_id": "d792a06433534d1993c0d3f5918a65a5"}
+ok
+test_metrics_and_structured_logs_do_not_expose_note (test_app.AppTests.test_metrics_and_structured_logs_do_not_expose_note) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "unmatched", "status": 404, "duration_ms": 0.11, "request_id": "724baa0863a042309e611ffb9e5b7cde"}
+ok
+test_readiness_fails_when_database_fails (test_app.AppTests.test_readiness_fails_when_database_fails) ... ok
+test_redis_failure_marks_production_unhealthy (test_app.AppTests.test_redis_failure_marks_production_unhealthy) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 503, "duration_ms": 0.25, "request_id": "3b429489d1fb49bda6c7b4f97ea361bd"}
+ok
+test_reject_invalid_content_before_connecting (test_app.AppTests.test_reject_invalid_content_before_connecting) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 400, "duration_ms": 0.09, "request_id": "6668018eedc9451b8e868e5c02f46dbb"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 400, "duration_ms": 0.07, "request_id": "1002a3496eed47279e46e1afc613740f"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 400, "duration_ms": 0.06, "request_id": "3b7e3364ed7340b5abe6fbad41c8138b"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 400, "duration_ms": 0.06, "request_id": "ee459d572605420c8151a030c787a76e"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 400, "duration_ms": 0.06, "request_id": "c46e41bcfaf74d308f763dba99ec5ca5"}
+ok
+test_storage_failure_is_visible_but_web_stays_ready (test_app.AppTests.test_storage_failure_is_visible_but_web_stays_ready) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/status", "status": 503, "duration_ms": 0.22, "request_id": "47567101cf1846698479242acf7db3e8"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/assets/<name>", "status": 503, "duration_ms": 0.05, "request_id": "64507925c7e8443883b072679cd5f72b"}
+ok
+test_unicode_survives_database_cache_and_response (test_app.AppTests.test_unicode_survives_database_cache_and_response) ... {"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.52, "request_id": "8b0b9fdc22d14daeb70f641667ad0985"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "GET", "route": "/api/notes", "status": 200, "duration_ms": 0.06, "request_id": "ba819073963d4313a5a97b7c6dd27459"}
+{"event": "http_request", "environment": "dev", "instance": "42ed1315e153", "method": "POST", "route": "/api/notes", "status": 201, "duration_ms": 0.28, "request_id": "bb9dc3b9df1d4d43ba51dfd6509ad8d7"}
+ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.123s
+
+OK

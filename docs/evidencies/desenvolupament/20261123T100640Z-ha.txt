@@ -1,0 +1,2 @@
+Execució UTC: 2026-11-23T10:06:40.834168+00:00
+RESULTAT: FAIL — prod web /api/instance: HTTP 503

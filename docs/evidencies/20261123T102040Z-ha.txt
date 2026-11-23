@@ -1,0 +1,6 @@
+Execució UTC: 2026-11-23T10:20:40.179315+00:00
+PASS: una rèplica prod aturada; 24/24 peticions HTTP 200 a {'xxaa2-prod-web-2': 12, 'xxaa2-prod-web-3': 12}.
+PASS: Docker reinicia automàticament prod quan finalitza el procés Gunicorn dins el contenidor.
+PASS: dev no força reinici ni alta disponibilitat; la rèplica aturada es manté aturada.
+PASS: Redis caigut es reflecteix a /status, però HAProxy manté la web operativa amb PostgreSQL.
+RESULTAT: PASS

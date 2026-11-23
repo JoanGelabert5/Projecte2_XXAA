@@ -1,0 +1,4 @@
+Execució UTC: 2026-11-23T10:28:00.455412+00:00
+PASS: PostgreSQL recreat 10334c37219f → d18a9597eb8b; nota #34 conservada i comprovada per SQL directe.
+PASS: MinIO recreat 1ca8dc7c52c3 → 8b34b9103b22; objecte únic prova-persistencia-85a3f7c77382463f8d938aeafb8329f8.txt conservat al volum.
+RESULTAT: PASS

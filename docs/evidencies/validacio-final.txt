@@ -1,0 +1,84 @@
+Execució UTC: 2026-11-23T10:33:35.480984+00:00
+$ terraform version
+Terraform v1.17.1
+on linux_amd64
+
+Your version of Terraform is out of date! The latest version
+is 1.17.2. You can update by downloading from https://developer.hashicorp.com/terraform/install
+$ docker version --format Docker Engine {{.Server.Version}}
+Docker Engine 29.8.2
+$ make validate
+terraform fmt -check -recursive infra
+terraform -chdir=infra/environments/dev validate
+Success! The configuration is valid.
+
+terraform -chdir=infra/environments/prod validate
+Success! The configuration is valid.
+
+$ docker exec xxaa2-dev-lb haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+
+$ docker exec xxaa2-dev-prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 7 rules found
+$ docker exec xxaa2-dev-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 0 templates
+$ docker exec xxaa2-dev-alloy alloy validate /etc/alloy/config.alloy
+
+$ docker exec xxaa2-prod-lb haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+
+$ docker exec xxaa2-prod-prometheus promtool check config /etc/prometheus/prometheus.yml
+Checking /etc/prometheus/prometheus.yml
+  SUCCESS: 1 rule files found
+ SUCCESS: /etc/prometheus/prometheus.yml is valid prometheus config file syntax
+
+Checking /etc/prometheus/alerts.yml
+  SUCCESS: 7 rules found
+$ docker exec xxaa2-prod-alertmanager amtool check-config /etc/alertmanager/alertmanager.yml
+Checking '/etc/alertmanager/alertmanager.yml'  SUCCESS
+Found:
+ - global config
+ - route
+ - 0 inhibit rules
+ - 1 receivers
+ - 0 templates
+$ docker exec xxaa2-prod-alloy alloy validate /etc/alloy/config.alloy
+
+PASS xxaa2-dev-alertmanager: running, healthy, restart=no
+PASS xxaa2-dev-alloy: running, healthy, restart=no
+PASS xxaa2-dev-cadvisor: running, healthy, restart=no
+PASS xxaa2-dev-db: running, healthy, restart=no
+PASS xxaa2-dev-grafana: running, healthy, restart=no
+PASS xxaa2-dev-lb: running, healthy, restart=no
+PASS xxaa2-dev-loki: running, healthy, restart=no
+PASS xxaa2-dev-mailpit: running, healthy, restart=no
+PASS xxaa2-dev-minio: running, healthy, restart=no
+PASS xxaa2-dev-prometheus: running, healthy, restart=no
+PASS xxaa2-dev-socket-proxy: running, healthy, restart=no
+PASS xxaa2-dev-web-1: running, healthy, restart=no
+PASS xxaa2-dev-web-2: running, healthy, restart=no
+PASS xxaa2-prod-alertmanager: running, healthy, restart=no
+PASS xxaa2-prod-alloy: running, healthy, restart=no
+PASS xxaa2-prod-cadvisor: running, healthy, restart=no
+PASS xxaa2-prod-db: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-grafana: running, healthy, restart=no
+PASS xxaa2-prod-lb: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-loki: running, healthy, restart=no
+PASS xxaa2-prod-mailpit: running, healthy, restart=no
+PASS xxaa2-prod-minio: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-prometheus: running, healthy, restart=no
+PASS xxaa2-prod-redis: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-socket-proxy: running, healthy, restart=no
+PASS xxaa2-prod-web-1: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-web-2: running, healthy, restart=unless-stopped
+PASS xxaa2-prod-web-3: running, healthy, restart=unless-stopped
+PASS: tots els 28 contenidors de la pràctica estan en marxa i healthy.

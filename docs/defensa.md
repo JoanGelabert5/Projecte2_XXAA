@@ -1,6 +1,6 @@
 # Guió de defensa · 12–15 minuts
 
-Les ordres parteixen de `~/Escritorio/XXAA_2`. Mostra només les dades necessàries; no obris els secrets ni l'estat Terraform en una pantalla compartida.
+Les ordres parteixen de `~/Escritorio/XXAA_2`. Si el terminal no troba Make, executa `export PATH="$HOME/.local/bin:$PATH"`. Mostra només les dades necessàries; no obris els secrets ni l'estat Terraform en una pantalla compartida.
 
 ## 1. Què hem migrat a Terraform? (1 min)
 
@@ -90,7 +90,7 @@ make test-persistence
 make test-monitoring
 ```
 
-«La primera prova canvia l'ID del contenidor PostgreSQL, conserva el volum i verifica la nota per SQL directe. La segona atura tota la monitorització, als dos entorns, i comprova que la web continua. Quan la monitorització és fora de servei no garantim nous avisos.»
+«La primera prova canvia l'ID del contenidor PostgreSQL, conserva el volum i verifica la nota per SQL directe. També recrea MinIO i comprova que un objecte únic continua al bucket; aquest objecte no el genera la inicialització. La segona atura tota la monitorització, als dos entorns, i comprova que la web continua. Quan la monitorització és fora de servei no garantim nous avisos.»
 
 ## Preguntes que has de poder respondre
 

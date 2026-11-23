@@ -1,0 +1,6 @@
+Execució UTC: 2026-11-23T10:07:29.755004+00:00
+Provocada una caiguda real: up{job="web"}=0. Esperant el llindar d’1 minut i la notificació...
+PASS: regla Prometheus WebReplicaDown en firing i rebuda per Alertmanager.
+PASS: correu real capturat a Mailpit per joangelabert5@gmail.com. Gmail pendent de contrasenya d’aplicació.
+PASS: rèplica recuperada i alerta resolta.
+RESULTAT: PASS

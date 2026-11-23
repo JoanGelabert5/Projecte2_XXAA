@@ -1,0 +1,4 @@
+Execució UTC: 2026-11-23T10:17:53.478297+00:00
+Provocada una caiguda real: up{job="web"}=0. Esperant el llindar d’1 minut i la notificació...
+PASS: regla Prometheus WebReplicaDown en firing i rebuda per Alertmanager.
+RESULTAT: FAIL — Temps esgotat: nou correu WebReplicaDown a Mailpit; darrer resultat: []

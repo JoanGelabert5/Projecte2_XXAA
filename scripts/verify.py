@@ -4,6 +4,7 @@ import base64
 from collections import Counter
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -156,6 +157,31 @@ def persistence():
     result=docker('exec',name,'sh','-c','PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$POSTGRES_DB" -At -c "$1"','sh',sql)
     assert result==marker
     report(f'PASS: PostgreSQL recreat {old[:12]} → {new[:12]}; nota #{note["note"]["id"]} conservada i comprovada per SQL directe.')
+
+    # Objecte diferent dels estàtics de seed: la inicialització no el pot regenerar.
+    key='prova-persistencia-' + uuid.uuid4().hex + '.txt'
+    value='Objecte persistent ' + uuid.uuid4().hex
+    credentials=dict(os.environ, MINIO_ROOT_PASSWORD=config(env)['secrets']['minio'], PROBE_KEY=key, PROBE_VALUE=value)
+    snippet="""import os,io
+from minio import Minio
+c=Minio('minio:9000',access_key='xxaa_admin',secret_key=os.environ['MINIO_ROOT_PASSWORD'],secure=False)
+key=os.environ['PROBE_KEY']; value=os.environ['PROBE_VALUE'].encode()
+if os.environ['PROBE_MODE']=='write': c.put_object('statics',key,io.BytesIO(value),len(value))
+else:
+ r=c.get_object('statics',key)
+ try: assert r.read()==value
+ finally: r.close();r.release_conn()
+print('objecte verificat')
+"""
+    def probe(mode):
+        subprocess.run(['docker','run','--rm','--network','xxaa2-prod-data','-e','MINIO_ROOT_PASSWORD','-e','PROBE_KEY','-e','PROBE_VALUE','-e','PROBE_MODE','xxaa2-web:prod','python','-c',snippet],check=True,env=dict(credentials,PROBE_MODE=mode),capture_output=True,text=True)
+    probe('write')
+    old=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}')
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.environment.module.minio.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+    assert proc.returncode==0,proc.stderr[-2000:]
+    new=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}');assert old!=new
+    probe('read')
+    report(f'PASS: MinIO recreat {old[:12]} → {new[:12]}; objecte únic {key} conservat al volum.')
 
 def monitoring():
     services=('prometheus','grafana','loki','alloy','cadvisor','alertmanager','socket-proxy','mailpit')

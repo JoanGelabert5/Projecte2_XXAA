@@ -1,0 +1,1946 @@
+module.environment.docker_image.services["postgres"]: Refreshing state... [id=sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24postgres:17-alpine]
+module.environment.docker_image.services["alloy"]: Refreshing state... [id=sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669grafana/alloy:v1.11.3]
+module.environment.docker_image.services["cadvisor"]: Refreshing state... [id=sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916ghcr.io/google/cadvisor:0.61.1]
+module.environment.docker_image.services["haproxy"]: Refreshing state... [id=sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157haproxy:3.2.7-alpine]
+module.environment.docker_image.services["alertmanager"]: Refreshing state... [id=sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15baprom/alertmanager:v0.28.1]
+module.environment.docker_image.services["grafana"]: Refreshing state... [id=sha256:74144189b38447facf737dfd0f3906e42e0776212bf575dc3334c3609183adf7grafana/grafana:12.2.0]
+module.environment.docker_image.services["mailpit"]: Refreshing state... [id=sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707axllent/mailpit:v1.27.8]
+module.environment.docker_image.services["prometheus"]: Refreshing state... [id=sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996prom/prometheus:v3.5.0]
+module.environment.docker_image.web: Refreshing state... [id=sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9xxaa2-web:dev]
+module.environment.docker_image.minio: Refreshing state... [id=sha256:d695cc44bb1affe9f1b16a79c0d5e8c027c798e5c4c9abea2a9f2fd027bb8c1fxxaa2-minio:dev]
+module.environment.docker_image.services["loki"]: Refreshing state... [id=sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8grafana/loki:3.5.7]
+module.environment.docker_image.services["redis"]: Refreshing state... [id=sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499redis:7.4-alpine]
+module.environment.docker_image.services["socket_proxy"]: Refreshing state... [id=sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2tecnativa/docker-socket-proxy:0.3.0]
+module.environment.docker_volume.data["alloy"]: Refreshing state... [id=xxaa2-dev-alloy]
+module.environment.docker_volume.data["postgres"]: Refreshing state... [id=xxaa2-dev-postgres]
+module.environment.docker_volume.data["loki"]: Refreshing state... [id=xxaa2-dev-loki]
+module.environment.docker_volume.data["mailpit"]: Refreshing state... [id=xxaa2-dev-mailpit]
+module.environment.docker_volume.data["alertmanager"]: Refreshing state... [id=xxaa2-dev-alertmanager]
+module.environment.docker_volume.data["minio"]: Refreshing state... [id=xxaa2-dev-minio]
+module.environment.docker_volume.data["prometheus"]: Refreshing state... [id=xxaa2-dev-prometheus]
+module.environment.docker_volume.data["grafana"]: Refreshing state... [id=xxaa2-dev-grafana]
+module.environment.docker_network.net["monitor"]: Refreshing state... [id=9e17663ae50f807b6f742d6722832f978e4d974d2751c37db3280cbbf3688e16]
+module.environment.docker_network.net["docker_api"]: Refreshing state... [id=e812868faa7243e30cb5cbd7e4e36c89e5248aec8a48fd6613ae21947373c9c6]
+module.environment.docker_network.net["data"]: Refreshing state... [id=6c81837370f1ccec3beb9e9015f999854b5d0d5f65a96a2836bbf1b5851ebcd5]
+module.environment.docker_network.net["front"]: Refreshing state... [id=734955f6c4175dd5f910a37d6d9d3a1b710b8468508a85de8e0abbc65c6fbdab]
+module.environment.module.mailpit.docker_container.this: Refreshing state... [id=369ce0e11873714a4ccd033636633d416ffa9a31b74f2e958e78fac7443fe428]
+module.environment.module.alertmanager.docker_container.this: Refreshing state... [id=771e44af7fe3cde138be8a7a265af260a289c5524555448c7c252a5114cade84]
+module.environment.module.db.docker_container.this: Refreshing state... [id=29024ca829f95002a56e324e4418e5a588236465c177b834234103be4bff4ff5]
+module.environment.module.socket_proxy.docker_container.this: Refreshing state... [id=5368ad192c47fa1cba8ee0f8e985c0d1fa93d577faf693c9cc5b84910d5ef59f]
+module.environment.module.loki.docker_container.this: Refreshing state... [id=abd7ae26a6835440f757c9a873810d8e94c39ad79c43bc98d177c2354de17733]
+module.environment.module.cadvisor.docker_container.this: Refreshing state... [id=cfe44ab9147f31d1b013dd166075d493ef2da3d160a26b13cc4db7a0df1ec537]
+module.environment.module.minio.docker_container.this: Refreshing state... [id=703cb64211498e9b09d58173cbd61a6bcd5d4693e3624e838cd71f2e4f730793]
+module.environment.module.alloy.docker_container.this: Refreshing state... [id=2aaccf012ac6e7eb7d6e771c7ca96c0d114bc0b5f25b461d0a8839681cf0ca28]
+module.environment.module.prometheus.docker_container.this: Refreshing state... [id=372acd304d381275352c00133e729421dc4938e21ba568d0b4b250b3ba54df8d]
+module.environment.module.grafana.docker_container.this: Refreshing state... [id=45a9f23056748158f99727a8269c8d8249b15d851b2e11070553ffc6622c4144]
+module.environment.terraform_data.seed: Refreshing state... [id=d4a3680c-5220-9233-bbca-07e1305809e2]
+module.environment.module.web[1].docker_container.this: Refreshing state... [id=71ca33bb842f7ff76b5be5e475e429fc1f34c5c1b5476abf739e146a6a1edd4d]
+module.environment.module.web[0].docker_container.this: Refreshing state... [id=33fb3655d891d6bc68ab5fbab7fb2bf884a200777d415eb5d41d3594340448f3]
+module.environment.module.lb.docker_container.this: Refreshing state... [id=a8aef35747770066db72d209c3f080cf6c137d5b4e896160b4d143922c133f07]
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  - destroy
+
+Terraform will perform the following actions:
+
+  # module.environment.terraform_data.seed will be destroyed
+  - resource "terraform_data" "seed" {
+      - id               = "d4a3680c-5220-9233-bbca-07e1305809e2" -> null
+      - triggers_replace = [
+          - "703cb64211498e9b09d58173cbd61a6bcd5d4693e3624e838cd71f2e4f730793",
+          - "sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9",
+        ] -> null
+    }
+
+  # module.environment.module.alertmanager.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "--config.file=/etc/alertmanager/alertmanager.yml",
+          - "--storage.path=/alertmanager",
+          - "--cluster.listen-address=",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/bin/alertmanager",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "771e44af7fe3" -> null
+      - id                                          = "771e44af7fe3cde138be8a7a265af260a289c5524555448c7c252a5114cade84" -> null
+      - image                                       = "sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 96 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 192 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-alertmanager" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "3a:5e:e7:54:45:2b"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "nobody" -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/alertmanager" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "wget -q -O /dev/null http://127.0.0.1:9093/-/healthy",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "e72e98cbfbebc82d" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "alertmanager" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "alertmanager",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 9093 -> null
+          - internal = 9093 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/alertmanager" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-alertmanager" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.alloy.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "run",
+          - "--server.http.listen-addr=0.0.0.0:12345",
+          - "--storage.path=/var/lib/alloy/data",
+          - "/etc/alloy/config.alloy",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/bin/alloy",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "2aaccf012ac6" -> null
+      - id                                          = "2aaccf012ac6e7eb7d6e771c7ca96c0d114bc0b5f25b461d0a8839681cf0ca28" -> null
+      - image                                       = "sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 256 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 512 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-alloy" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.22.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "5e:f7:8b:ba:8b:ea"
+              - network_name              = "xxaa2-dev-docker_api"
+                # (3 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.7"
+              - ip_prefix_length          = 16
+              - mac_address               = "1a:1b:86:cf:8c:4c"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+        # (7 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "/bin/bash",
+              - "-c",
+              - <<-EOT
+                    exec 3<>/dev/tcp/127.0.0.1/12345; printf 'GET /-/ready HTTP/1.0
+
+                    ' >&3; read -r protocol code rest <&3; test "$code" = 200
+                EOT,
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "9379971b0d0e72fd" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "alloy" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "alloy",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-docker_api" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "alloy",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/alloy/data" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-alloy" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.cadvisor.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "--docker_only=true",
+          - "--housekeeping_interval=10s",
+          - "--store_container_labels=true",
+          - "--disable_metrics=disk,diskIO,network,tcp,udp,percpu,sched,process,hugetlb,resctrl,cpuset,advtcp,memory_numa",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/usr/bin/entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "cfe44ab9147f" -> null
+      - id                                          = "cfe44ab9147f31d1b013dd166075d493ef2da3d160a26b13cc4db7a0df1ec537" -> null
+      - image                                       = "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 256 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 512 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-cadvisor" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "fa:a2:4b:d9:fe:94"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = true -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "label=disable",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/" -> null
+        # (6 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "30s" -> null
+          - retries        = 0 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "5s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "/usr/bin/healthcheck.sh",
+            ] -> null
+          - timeout        = "3s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "4f53cda18c2baa0c" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "cadvisor" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "cadvisor",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - volumes {
+          - container_path  = "/rootfs" -> null
+          - host_path       = "/" -> null
+          - read_only       = true -> null
+            # (3 unchanged attributes hidden)
+        }
+      - volumes {
+          - container_path  = "/sys" -> null
+          - host_path       = "/sys" -> null
+          - read_only       = true -> null
+            # (3 unchanged attributes hidden)
+        }
+      - volumes {
+          - container_path  = "/var/lib/docker" -> null
+          - host_path       = "/var/lib/docker" -> null
+          - read_only       = true -> null
+            # (3 unchanged attributes hidden)
+        }
+      - volumes {
+          - container_path  = "/var/run" -> null
+          - host_path       = "/var/run" -> null
+          - read_only       = true -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.db.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "postgres",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "29024ca829f9" -> null
+      - id                                          = "29024ca829f95002a56e324e4418e5a588236465c177b834234103be4bff4ff5" -> null
+      - image                                       = "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 384 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 768 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-db" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "06:97:79:bf:53:61"
+              - network_name              = "xxaa2-dev-data"
+                # (3 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGINT" -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = true -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "PGPASSWORD=\"$DB_PASSWORD\" psql -h 127.0.0.1 -U \"$DB_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -c 'SELECT 1 FROM notes LIMIT 1' >/dev/null",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "de6188a1e81fd739" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "db" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "db",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-data" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/postgresql/data" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-postgres" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.grafana.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/run.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "45a9f2305674" -> null
+      - id                                          = "45a9f23056748158f99727a8269c8d8249b15d851b2e11070553ffc6622c4144" -> null
+      - image                                       = "sha256:74144189b38447facf737dfd0f3906e42e0776212bf575dc3334c3609183adf7" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 384 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 768 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-grafana" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "7a:e8:0d:3a:52:f0"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "472" -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/usr/share/grafana" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "wget -q -O /dev/null http://127.0.0.1:3000/api/health",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "a1f690e36e7f921e" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "grafana" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "grafana",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 3000 -> null
+          - internal = 3000 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/var/lib/grafana" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-grafana" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.lb.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "haproxy",
+          - "-f",
+          - "/usr/local/etc/haproxy/haproxy.cfg",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "a8aef3574777" -> null
+      - id                                          = "a8aef35747770066db72d209c3f080cf6c137d5b4e896160b4d143922c133f07" -> null
+      - image                                       = "sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 128 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 256 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-lb" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.23.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.23.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "3e:86:8c:97:13:e2"
+              - network_name              = "xxaa2-dev-front"
+                # (2 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.10"
+              - ip_prefix_length          = 16
+              - mac_address               = "72:4d:ff:e0:0e:29"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGUSR1" -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "haproxy" -> null
+      - wait                                        = true -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/var/lib/haproxy" -> null
+        # (4 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "wget -q -O /dev/null http://127.0.0.1:8404/health",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "062bb9c3b94a4448" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "lb" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "lb",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-front" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "lb",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 8080 -> null
+          - internal = 8080 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+    }
+
+  # module.environment.module.loki.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "-config.file=/etc/loki/config.yml",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/usr/bin/loki",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "abd7ae26a683" -> null
+      - id                                          = "abd7ae26a6835440f757c9a873810d8e94c39ad79c43bc98d177c2354de17733" -> null
+      - image                                       = "sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 384 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 768 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-loki" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "de:66:67:ee:c4:f7"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "10001" -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "/busybox/wget",
+              - "-q",
+              - "-O",
+              - "/dev/null",
+              - "http://127.0.0.1:3100/ready",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "02f6d80c32a2b4dc" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "loki" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "loki",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/loki" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-loki" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.mailpit.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/mailpit",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "369ce0e11873" -> null
+      - id                                          = "369ce0e11873714a4ccd033636633d416ffa9a31b74f2e958e78fac7443fe428" -> null
+      - image                                       = "sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 96 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 192 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-mailpit" -> null
+      - network_data                                = [
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "5e:46:65:f1:f9:38"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/" -> null
+        # (6 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "15s" -> null
+          - retries        = 0 -> null
+          - start_interval = "1s" -> null
+          - start_period   = "10s" -> null
+          - test           = [
+              - "CMD",
+              - "/mailpit",
+              - "readyz",
+            ] -> null
+          - timeout        = "0s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "4f53cda18c2baa0c" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "mailpit" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "mailpit",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 8025 -> null
+          - internal = 8025 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - volumes {
+          - container_path  = "/data" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-mailpit" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.minio.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "server",
+          - "/data",
+          - "--console-address",
+          - ":9001",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "minio",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "703cb6421149" -> null
+      - id                                          = "703cb64211498e9b09d58173cbd61a6bcd5d4693e3624e838cd71f2e4f730793" -> null
+      - image                                       = "sha256:d695cc44bb1affe9f1b16a79c0d5e8c027c798e5c4c9abea2a9f2fd027bb8c1f" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 512 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 1024 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-minio" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "ae:ae:ac:45:a7:a1"
+              - network_name              = "xxaa2-dev-data"
+                # (3 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.9"
+              - ip_prefix_length          = 16
+              - mac_address               = "ee:6d:5a:e9:84:cf"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "10001:10001" -> null
+      - wait                                        = true -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "curl",
+              - "-fsS",
+              - "http://127.0.0.1:9000/minio/health/live",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "efb0d179f18f8ed6" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "minio" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "minio",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-data" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "minio",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 9001 -> null
+          - internal = 9001 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - volumes {
+          - container_path  = "/data" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-minio" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.prometheus.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "--config.file=/etc/prometheus/prometheus.yml",
+          - "--storage.tsdb.path=/prometheus",
+          - "--storage.tsdb.retention.time=7d",
+          - "--storage.tsdb.retention.size=512MB",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "/bin/prometheus",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "372acd304d38" -> null
+      - id                                          = "372acd304d381275352c00133e729421dc4938e21ba568d0b4b250b3ba54df8d" -> null
+      - image                                       = "sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 512 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 1024 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-prometheus" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "a6:30:15:e2:7e:fa"
+              - network_name              = "xxaa2-dev-data"
+                # (3 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.23.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.23.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "ee:ab:ff:ff:54:13"
+              - network_name              = "xxaa2-dev-front"
+                # (2 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.21.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.21.0.8"
+              - ip_prefix_length          = 16
+              - mac_address               = "e6:7d:6a:bb:f8:ff"
+              - network_name              = "xxaa2-dev-monitor"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - user                                        = "nobody" -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/prometheus" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD-SHELL",
+              - "wget -q -O /dev/null http://127.0.0.1:9090/-/healthy",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "a340b0ff4a853c02" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "prometheus" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "prometheus",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-data" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "prometheus",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-front" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "prometheus",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-monitor" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - ports {
+          - external = 9090 -> null
+          - internal = 9090 -> null
+          - ip       = "127.0.0.1" -> null
+          - protocol = "tcp" -> null
+        }
+
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+      - upload {
+          # At least one attribute in this block is (or was) sensitive,
+          # so its contents will not be displayed.
+        }
+
+      - volumes {
+          - container_path  = "/prometheus" -> null
+          - read_only       = false -> null
+          - volume_name     = "xxaa2-dev-prometheus" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.socket_proxy.docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "haproxy",
+          - "-f",
+          - "/usr/local/etc/haproxy/haproxy.cfg",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [
+          - "docker-entrypoint.sh",
+        ] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "5368ad192c47" -> null
+      - id                                          = "5368ad192c47fa1cba8ee0f8e985c0d1fa93d577faf693c9cc5b84910d5ef59f" -> null
+      - image                                       = "sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 64 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 128 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-socket-proxy" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.22.0.2"
+              - ip_prefix_length          = 16
+              - mac_address               = "ca:54:2a:a2:72:fe"
+              - network_name              = "xxaa2-dev-docker_api"
+                # (3 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = false -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_signal                                 = "SIGUSR1" -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {} -> null
+      - tty                                         = false -> null
+      - wait                                        = false -> null
+      - wait_timeout                                = 180 -> null
+        # (6 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "/usr/bin/wget",
+              - "-q",
+              - "-O",
+              - "/dev/null",
+              - "http://127.0.0.1:2375/_ping",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "6aa98e4269befa87" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "socket-proxy" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "socket-proxy",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-docker_api" -> null
+            # (3 unchanged attributes hidden)
+        }
+
+      - volumes {
+          - container_path  = "/var/run/docker.sock" -> null
+          - host_path       = "/var/run/docker.sock" -> null
+          - read_only       = true -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.web[0].docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "gunicorn",
+          - "--bind",
+          - "0.0.0.0:5000",
+          - "--workers",
+          - "1",
+          - "--threads",
+          - "4",
+          - "--error-logfile",
+          - "-",
+          - "app:create_app()",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "33fb3655d891" -> null
+      - id                                          = "33fb3655d891d6bc68ab5fbab7fb2bf884a200777d415eb5d41d3594340448f3" -> null
+      - image                                       = "sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 192 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 384 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-web-1" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.5"
+              - ip_prefix_length          = 16
+              - mac_address               = "c6:5b:5c:ec:d5:22"
+              - network_name              = "xxaa2-dev-data"
+                # (3 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.23.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.23.0.4"
+              - ip_prefix_length          = 16
+              - mac_address               = "fe:2e:75:19:a3:4d"
+              - network_name              = "xxaa2-dev-front"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = true -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {
+          - "/tmp" = "rw,noexec,nosuid,size=64m"
+        } -> null
+      - tty                                         = false -> null
+      - user                                        = "10001:10001" -> null
+      - wait                                        = true -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/app" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "python",
+              - "-c",
+              - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/ready', timeout=5)",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "526f667fa080026b" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "web" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "web-1",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-data" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "web-1",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-front" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+  # module.environment.module.web[1].docker_container.this will be destroyed
+  - resource "docker_container" "this" {
+      - attach                                      = false -> null
+      - command                                     = [
+          - "gunicorn",
+          - "--bind",
+          - "0.0.0.0:5000",
+          - "--workers",
+          - "1",
+          - "--threads",
+          - "4",
+          - "--error-logfile",
+          - "-",
+          - "app:create_app()",
+        ] -> null
+      - container_read_refresh_timeout_milliseconds = 15000 -> null
+      - cpu_shares                                  = 0 -> null
+      - device_cgroup_rules                         = [] -> null
+      - dns                                         = [] -> null
+      - dns_opts                                    = [] -> null
+      - dns_search                                  = [] -> null
+      - entrypoint                                  = [] -> null
+      - env                                         = (sensitive value) -> null
+      - group_add                                   = [] -> null
+      - hostname                                    = "71ca33bb842f" -> null
+      - id                                          = "71ca33bb842f7ff76b5be5e475e429fc1f34c5c1b5476abf739e146a6a1edd4d" -> null
+      - image                                       = "sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9" -> null
+      - init                                        = false -> null
+      - ipc_mode                                    = "private" -> null
+      - log_driver                                  = "json-file" -> null
+      - log_opts                                    = {
+          - "max-buffer-size" = "4m"
+          - "max-file"        = "3"
+          - "max-size"        = "10m"
+          - "mode"            = "non-blocking"
+        } -> null
+      - logs                                        = false -> null
+      - max_retry_count                             = 0 -> null
+      - memory                                      = 192 -> null
+      - memory_reservation                          = 0 -> null
+      - memory_swap                                 = 384 -> null
+      - must_run                                    = true -> null
+      - name                                        = "xxaa2-dev-web-2" -> null
+      - network_data                                = [
+          - {
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.24.0.6"
+              - ip_prefix_length          = 16
+              - mac_address               = "3a:2d:a1:aa:a6:35"
+              - network_name              = "xxaa2-dev-data"
+                # (3 unchanged attributes hidden)
+            },
+          - {
+              - gateway                   = "172.23.0.1"
+              - global_ipv6_prefix_length = 0
+              - ip_address                = "172.23.0.3"
+              - ip_prefix_length          = 16
+              - mac_address               = "76:ef:ee:63:1e:0b"
+              - network_name              = "xxaa2-dev-front"
+                # (2 unchanged attributes hidden)
+            },
+        ] -> null
+      - network_mode                                = "bridge" -> null
+      - platform                                    = "linux" -> null
+      - privileged                                  = false -> null
+      - publish_all_ports                           = false -> null
+      - read_only                                   = true -> null
+      - remove_volumes                              = true -> null
+      - restart                                     = "no" -> null
+      - rm                                          = false -> null
+      - runtime                                     = "runc" -> null
+      - security_opts                               = [
+          - "no-new-privileges:true",
+        ] -> null
+      - shm_size                                    = 64 -> null
+      - start                                       = true -> null
+      - stdin_open                                  = false -> null
+      - stop_timeout                                = 0 -> null
+      - storage_opts                                = {} -> null
+      - sysctls                                     = {} -> null
+      - tmpfs                                       = {
+          - "/tmp" = "rw,noexec,nosuid,size=64m"
+        } -> null
+      - tty                                         = false -> null
+      - user                                        = "10001:10001" -> null
+      - wait                                        = true -> null
+      - wait_timeout                                = 180 -> null
+      - working_dir                                 = "/app" -> null
+        # (5 unchanged attributes hidden)
+
+      - healthcheck {
+          - interval       = "10s" -> null
+          - retries        = 3 -> null
+          - start_interval = "0s" -> null
+          - start_period   = "30s" -> null
+          - test           = [
+              - "CMD",
+              - "python",
+              - "-c",
+              - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/ready', timeout=5)",
+            ] -> null
+          - timeout        = "8s" -> null
+        }
+
+      - labels {
+          - label = "xxaa.environment" -> null
+          - value = "dev" -> null
+        }
+      - labels {
+          - label = "xxaa.healthcheck" -> null
+          - value = "526f667fa080026b" -> null
+        }
+      - labels {
+          - label = "xxaa.project" -> null
+          - value = "practica2" -> null
+        }
+      - labels {
+          - label = "xxaa.service" -> null
+          - value = "web" -> null
+        }
+
+      - networks_advanced {
+          - aliases        = [
+              - "web-2",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-data" -> null
+            # (3 unchanged attributes hidden)
+        }
+      - networks_advanced {
+          - aliases        = [
+              - "web-2",
+            ] -> null
+          - driver_opts    = [] -> null
+          - gw_priority    = 0 -> null
+          - link_local_ips = [] -> null
+          - name           = "xxaa2-dev-front" -> null
+            # (3 unchanged attributes hidden)
+        }
+    }
+
+Plan: 0 to add, 0 to change, 14 to destroy.
+module.environment.module.mailpit.docker_container.this: Destroying... [id=369ce0e11873714a4ccd033636633d416ffa9a31b74f2e958e78fac7443fe428]
+module.environment.module.alertmanager.docker_container.this: Destroying... [id=771e44af7fe3cde138be8a7a265af260a289c5524555448c7c252a5114cade84]
+module.environment.module.cadvisor.docker_container.this: Destroying... [id=cfe44ab9147f31d1b013dd166075d493ef2da3d160a26b13cc4db7a0df1ec537]
+module.environment.module.alloy.docker_container.this: Destroying... [id=2aaccf012ac6e7eb7d6e771c7ca96c0d114bc0b5f25b461d0a8839681cf0ca28]
+module.environment.module.loki.docker_container.this: Destroying... [id=abd7ae26a6835440f757c9a873810d8e94c39ad79c43bc98d177c2354de17733]
+module.environment.module.socket_proxy.docker_container.this: Destroying... [id=5368ad192c47fa1cba8ee0f8e985c0d1fa93d577faf693c9cc5b84910d5ef59f]
+module.environment.module.lb.docker_container.this: Destroying... [id=a8aef35747770066db72d209c3f080cf6c137d5b4e896160b4d143922c133f07]
+module.environment.module.prometheus.docker_container.this: Destroying... [id=372acd304d381275352c00133e729421dc4938e21ba568d0b4b250b3ba54df8d]
+module.environment.module.grafana.docker_container.this: Destroying... [id=45a9f23056748158f99727a8269c8d8249b15d851b2e11070553ffc6622c4144]
+module.environment.module.mailpit.docker_container.this: Destruction complete after 1s
+module.environment.module.cadvisor.docker_container.this: Destruction complete after 1s
+module.environment.module.socket_proxy.docker_container.this: Destruction complete after 1s
+module.environment.module.alertmanager.docker_container.this: Destruction complete after 1s
+module.environment.module.loki.docker_container.this: Destruction complete after 1s
+module.environment.module.grafana.docker_container.this: Destruction complete after 1s
+module.environment.module.lb.docker_container.this: Destruction complete after 1s
+module.environment.module.web[1].docker_container.this: Destroying... [id=71ca33bb842f7ff76b5be5e475e429fc1f34c5c1b5476abf739e146a6a1edd4d]
+module.environment.module.web[0].docker_container.this: Destroying... [id=33fb3655d891d6bc68ab5fbab7fb2bf884a200777d415eb5d41d3594340448f3]
+module.environment.module.alloy.docker_container.this: Destruction complete after 1s
+module.environment.module.prometheus.docker_container.this: Destruction complete after 1s
+module.environment.module.web[1].docker_container.this: Destruction complete after 0s
+module.environment.module.web[0].docker_container.this: Destruction complete after 0s
+module.environment.terraform_data.seed: Destroying... [id=d4a3680c-5220-9233-bbca-07e1305809e2]
+module.environment.terraform_data.seed: Destruction complete after 0s
+module.environment.module.db.docker_container.this: Destroying... [id=29024ca829f95002a56e324e4418e5a588236465c177b834234103be4bff4ff5]
+module.environment.module.minio.docker_container.this: Destroying... [id=703cb64211498e9b09d58173cbd61a6bcd5d4693e3624e838cd71f2e4f730793]
+module.environment.module.db.docker_container.this: Destruction complete after 1s
+module.environment.module.minio.docker_container.this: Destruction complete after 1s
+╷
+│ Warning: Resource targeting is in effect
+│
+│ You are creating a plan with the -target option, which means that the
+│ result of this plan may not represent all of the changes requested by the
+│ current configuration.
+│
+│ The -target option is not for routine use, and is provided only for
+│ exceptional situations such as recovering from errors or mistakes, or when
+│ Terraform specifically suggests to use it as part of an error message.
+╵
+╷
+│ Warning: Applied changes may be incomplete
+│
+│ The plan was created with the -target option in effect, so some changes
+│ requested in the configuration may have been ignored and the output values
+│ may not be fully updated. Run the following command to verify that no other
+│ changes are pending:
+│     terraform plan
+│
+│ Note that the -target option is not suitable for routine use, and is
+│ provided only for exceptional situations such as recovering from errors or
+│ mistakes, or when Terraform specifically suggests to use it as part of an
+│ error message.
+╵
+
+Destroy complete! Resources: 14 destroyed.
+dev: contenidors retirats; es conserven volums, xarxes, imatges i estat Terraform.

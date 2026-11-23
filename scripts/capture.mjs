@@ -11,7 +11,7 @@ await mkdir(out, { recursive: true });
 const browser = await chromium.launch({ headless: true, args: ['--no-sandbox'] });
 try {
   for (const [env, web, grafana] of [['dev',8080,3000],['prod',8081,3001]]) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1050 } });
+    const context = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -35,8 +35,19 @@ try {
     await page.goto(`http://127.0.0.1:${grafana}/d/xxaa2?from=now-15m&to=now&refresh=10s`,{waitUntil:'networkidle'});
     await page.getByText('Logs centralitzats · tots els serveis', {exact:true}).waitFor();
     await page.waitForTimeout(4000);
-    await page.screenshot({path:resolve(out,`grafana-${env}.png`),fullPage:true});
-    console.log(`PASS Grafana ${env}: dashboard obert amb sessió autenticada`);
+    // Grafana virtualitza els panells: una captura fullPage els pot deixar en blanc.
+    await page.screenshot({path:resolve(out,`grafana-${env}.png`)});
+    // Un panell fora de pantalla no es munta fins que es desplaça el contenidor.
+    await page.mouse.move(900, 700);
+    await page.mouse.wheel(0, 900);
+    const webLogs = page.getByText('Peticions web en JSON', {exact:true});
+    await webLogs.waitFor();
+    await webLogs.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(2000);
+    if (!(await page.locator('body').innerText()).includes('http_request')) throw Error('No web JSON logs rendered in Grafana');
+    await page.screenshot({path:resolve(out,`grafana-logs-${env}.png`)});
+    if (errors.length) throw Error(JSON.stringify(errors));
+    console.log(`PASS Grafana ${env}: panells de mètriques i logs JSON renderitzats, sessió autenticada, cap error JavaScript`);
     await context.close();
   }
   const page = await browser.newPage({ viewport: { width: 390, height: 844 } });

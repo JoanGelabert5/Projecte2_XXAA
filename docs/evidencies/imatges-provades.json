@@ -1,0 +1,137 @@
+[
+  {
+    "reference": "sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8",
+    "image_id": "sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8",
+    "repo_digests": [
+      "grafana/loki@sha256:0eaee7bf39cc83aaef46914fb58f287d4f4c4be6ec96b86c2ed55719a75e49c8"
+    ],
+    "created": "2025-10-13T09:02:12.487240556Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba",
+    "image_id": "sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba",
+    "repo_digests": [
+      "prom/alertmanager@sha256:27c475db5fb156cab31d5c18a4251ac7ed567746a2483ff264516437a39b15ba"
+    ],
+    "created": "2025-03-07T15:10:29.369534419Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157",
+    "image_id": "sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157",
+    "repo_digests": [
+      "haproxy@sha256:3b80483d47e1c7d1fc7eb4b9104f33d9a51259769be299eb675524dca2bc8157"
+    ],
+    "created": "2025-11-05T22:37:27.18358055Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
+    "image_id": "sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916",
+    "repo_digests": [
+      "ghcr.io/google/cadvisor@sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916"
+    ],
+    "created": "2026-11-18T20:50:10.934412698Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:54a365dc35c793702c1e70e7a5655ded27226c92eaf52d1224df618ce2d6c88d",
+    "image_id": "sha256:54a365dc35c793702c1e70e7a5655ded27226c92eaf52d1224df618ce2d6c88d",
+    "repo_digests": [
+      "xxaa2-web@sha256:54a365dc35c793702c1e70e7a5655ded27226c92eaf52d1224df618ce2d6c88d"
+    ],
+    "created": "2026-11-23T11:15:01.186081512+01:00",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9",
+    "image_id": "sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9",
+    "repo_digests": [
+      "xxaa2-web@sha256:5f59359c3b1ad9675c0a04657e4d13bd483d895a8f445742c603856ef18c40b9"
+    ],
+    "created": "2026-11-23T11:15:01.186081512+01:00",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996",
+    "image_id": "sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996",
+    "repo_digests": [
+      "prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996"
+    ],
+    "created": "2025-07-14T16:46:29.345043083Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707",
+    "image_id": "sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707",
+    "repo_digests": [
+      "axllent/mailpit@sha256:6abc8e633df15eaf785cfcf38bae48e66f64beecdc03121e249d0f9ec15f0707"
+    ],
+    "created": "2025-09-14T10:36:57.130146475Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:74144189b38447facf737dfd0f3906e42e0776212bf575dc3334c3609183adf7",
+    "image_id": "sha256:74144189b38447facf737dfd0f3906e42e0776212bf575dc3334c3609183adf7",
+    "repo_digests": [
+      "grafana/grafana@sha256:74144189b38447facf737dfd0f3906e42e0776212bf575dc3334c3609183adf7"
+    ],
+    "created": "2025-09-23T14:54:51.929620639Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499",
+    "image_id": "sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499",
+    "repo_digests": [
+      "redis@sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499"
+    ],
+    "created": "2026-09-17T21:32:46.989770417Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:8b4b6cfee04301d086569dfcea25759e112fcc31c94d33978dd06e76d5de7c76",
+    "image_id": "sha256:8b4b6cfee04301d086569dfcea25759e112fcc31c94d33978dd06e76d5de7c76",
+    "repo_digests": [
+      "xxaa2-minio@sha256:8b4b6cfee04301d086569dfcea25759e112fcc31c94d33978dd06e76d5de7c76"
+    ],
+    "created": "2026-11-23T11:02:52.363431231+01:00",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669",
+    "image_id": "sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669",
+    "repo_digests": [
+      "grafana/alloy@sha256:8c7256f412feb9f5f48f9f6f9394dc97ca887f63dea9304f347970ecc1787669"
+    ],
+    "created": "2025-10-27T09:02:29.659194981Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
+    "image_id": "sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
+    "repo_digests": [
+      "tecnativa/docker-socket-proxy@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2"
+    ],
+    "created": "2024-09-09T14:16:43.495537287Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
+    "image_id": "sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24",
+    "repo_digests": [
+      "postgres@sha256:b0f9560a2de083e2cc7382e75f808c7381a32852a7ec49117deedb300e552b24"
+    ],
+    "created": "2026-09-17T21:31:32.987011508Z",
+    "architecture": "amd64"
+  },
+  {
+    "reference": "sha256:d695cc44bb1affe9f1b16a79c0d5e8c027c798e5c4c9abea2a9f2fd027bb8c1f",
+    "image_id": "sha256:d695cc44bb1affe9f1b16a79c0d5e8c027c798e5c4c9abea2a9f2fd027bb8c1f",
+    "repo_digests": [
+      "xxaa2-minio@sha256:d695cc44bb1affe9f1b16a79c0d5e8c027c798e5c4c9abea2a9f2fd027bb8c1f"
+    ],
+    "created": "2026-11-23T11:02:52.363431231+01:00",
+    "architecture": "amd64"
+  }
+]
