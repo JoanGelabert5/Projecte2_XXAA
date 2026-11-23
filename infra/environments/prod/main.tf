@@ -8,6 +8,5 @@ module "environment" {
   error_ratio_threshold = var.error_ratio_threshold
   alert_for             = var.alert_for
   secrets               = var.secrets
-  gmail_enabled         = var.gmail_enabled
   alert_email           = var.alert_email
 }

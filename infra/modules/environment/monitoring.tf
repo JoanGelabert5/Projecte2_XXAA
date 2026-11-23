@@ -1,13 +1,7 @@
 locals {
   monitor_net       = docker_network.net["monitor"].name
   prometheus_config = templatefile("${path.module}/templates/prometheus.yml.tftpl", { environment = var.environment, web_names = local.web_names })
-  alert_config = yamlencode({
-    global = { resolve_timeout = "1m" }
-    route  = { receiver = "email", group_by = ["alertname", "environment"], group_wait = "10s", group_interval = "30s", repeat_interval = "4h" }
-    receivers = [{ name = "email", email_configs = [merge({ to = var.alert_email, send_resolved = true }, var.gmail_enabled ? {
-      from = var.alert_email, smarthost = "smtp.gmail.com:587", auth_username = var.alert_email, auth_password_file = "/run/secrets/smtp_password", require_tls = true
-    } : { from = "alertes@xxaa2.local", smarthost = "mailpit:1025", require_tls = false })] }]
-  })
+  alert_config      = templatefile("${path.module}/templates/alertmanager.yml.tftpl", { alert_email = var.alert_email })
 }
 module "prometheus" {
   source      = "../service"
@@ -39,6 +33,7 @@ module "loki" {
   uploads     = { "/etc/loki/config.yml" = file("${path.module}/templates/loki.yml") }
   mounts      = [{ target = "/loki", source = docker_volume.data["loki"].name }]
   memory      = 384
+  healthcheck = ["CMD", "/busybox/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3100/ready"]
 }
 module "socket_proxy" {
   source      = "../service"
@@ -48,9 +43,10 @@ module "socket_proxy" {
   image       = docker_image.services["socket_proxy"].image_id
   networks    = [docker_network.net["docker_api"].name]
   aliases     = ["socket-proxy"]
-  env         = ["CONTAINERS=1", "INFO=1", "POST=0", "LOG_LEVEL=warning"]
+  env         = ["CONTAINERS=1", "NETWORKS=1", "INFO=1", "POST=0", "LOG_LEVEL=warning"]
   mounts      = [{ target = "/var/run/docker.sock", source = "/var/run/docker.sock", bind = true, read_only = true }]
   memory      = 64
+  healthcheck = ["CMD", "/usr/bin/wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2375/_ping"]
 }
 module "alloy" {
   source      = "../service"
@@ -64,6 +60,7 @@ module "alloy" {
   uploads     = { "/etc/alloy/config.alloy" = templatefile("${path.module}/templates/config.alloy.tftpl", { environment = var.environment }) }
   mounts      = [{ target = "/var/lib/alloy/data", source = docker_volume.data["alloy"].name }]
   memory      = 256
+  healthcheck = ["CMD", "/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345; printf 'GET /-/ready HTTP/1.0\r\n\r\n' >&3; read -r protocol code rest <&3; test \"$code\" = 200"]
 }
 module "grafana" {
   source      = "../service"
@@ -112,9 +109,11 @@ module "mailpit" {
   image       = docker_image.services["mailpit"].image_id
   networks    = [local.monitor_net]
   aliases     = ["mailpit"]
-  env         = ["MP_MAX_MESSAGES=100"]
+  env         = ["MP_MAX_MESSAGES=100", "MP_DATABASE=/data/mailpit.db"]
   ports       = { "8025" = var.ports["mailpit"] }
   memory      = 96
+  mounts      = [{ target = "/data", source = docker_volume.data["mailpit"].name }]
+
 }
 module "alertmanager" {
   source      = "../service"
@@ -126,12 +125,7 @@ module "alertmanager" {
   aliases     = ["alertmanager"]
   command     = ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]
   uploads     = { "/etc/alertmanager/alertmanager.yml" = local.alert_config }
-  mounts = [
-    { target = "/alertmanager", source = docker_volume.data["alertmanager"].name },
-    { target = "/run/secrets/smtp_password", source = "${local.root}/.secrets/smtp_password", bind = true, read_only = true }
-  ]
-  # El fitxer té mode 600; uid 0 només per llegir el secret local, sense ports privilegiats.
-  user        = "0:0"
+  mounts      = [{ target = "/alertmanager", source = docker_volume.data["alertmanager"].name }]
   ports       = { "9093" = var.ports["alertmanager"] }
   healthcheck = ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9093/-/healthy"]
   memory      = 96

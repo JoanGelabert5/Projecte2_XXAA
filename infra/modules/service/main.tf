@@ -6,11 +6,12 @@ resource "docker_container" "this" {
   entrypoint    = var.entrypoint
   restart       = var.restart
   memory        = var.memory
+  memory_swap   = var.memory * 2
   user          = var.user
   privileged    = var.privileged
   read_only     = var.read_only
   tmpfs         = var.tmpfs
-  security_opts = var.privileged ? [] : ["no-new-privileges:true"]
+  security_opts = var.privileged ? ["label=disable"] : ["no-new-privileges:true"]
   log_driver    = "json-file"
   log_opts      = var.log_options
   wait          = var.wait
@@ -26,6 +27,11 @@ resource "docker_container" "this" {
   labels {
     label = "xxaa.service"
     value = var.service
+  }
+  # Docker no actualitza el healthcheck amb ContainerUpdate; el hash força recreació.
+  labels {
+    label = "xxaa.healthcheck"
+    value = substr(sha256(jsonencode(var.healthcheck)), 0, 16)
   }
   dynamic "networks_advanced" {
     for_each = toset(var.networks)

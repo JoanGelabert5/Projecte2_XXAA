@@ -1,4 +1,6 @@
 import json
+import io
+from urllib.error import URLError
 import unittest
 from datetime import datetime, timezone
 from unittest.mock import patch
@@ -133,6 +135,54 @@ class AppTests(unittest.TestCase):
         response = self.client().get("/")
         self.assertEqual(response.status_code, 200)
         self.assertIn("PostgreSQL", response.get_data(as_text=True))
+
+    def test_instance_visible_in_page_json_and_header(self):
+        client = create_app({"TESTING": True, "INSTANCE_ID": "replica-test"}).test_client()
+        self.assertIn("HTML servit per replica-test", client.get("/").text)
+        response = client.get("/api/instance")
+        self.assertEqual(response.json["instance"], "replica-test")
+        self.assertEqual(response.headers["X-Instance-ID"], "replica-test")
+
+    def test_cache_failure_does_not_remove_web_from_load_balancer(self):
+        self.cache.ping.side_effect = redis.ConnectionError()
+        client = self.client(True)
+        self.assertEqual(client.get("/status").status_code, 503)
+        self.assertEqual(client.get("/ready").status_code, 200)
+
+    def test_readiness_fails_when_database_fails(self):
+        self.connect.side_effect = psycopg.OperationalError()
+        self.assertEqual(self.client().get("/ready").status_code, 503)
+
+    def test_metrics_and_structured_logs_do_not_expose_note(self):
+        client = self.client()
+        with self.assertLogs("xxaa.requests", level="INFO") as logs:
+            response = client.post("/api/notes", json={"content": "private-note-marker"})
+        line = json.loads(logs.records[-1].message)
+        self.assertEqual(line["request_id"], response.headers["X-Request-ID"])
+        self.assertNotIn("private-note-marker", logs.output[0])
+        client.get("/unknown-random-route")
+        body = client.get("/metrics").text
+        self.assertIn('route="unmatched"', body)
+        self.assertNotIn('route="/unknown-random-route"', body)
+        self.assertIn('web_dependency_up{service="database"} 1.0', body)
+
+    def test_assets_only_fetch_allowed_objects(self):
+        client = create_app({"TESTING": True, "MINIO_URL": "http://minio:9000"}).test_client()
+        with patch("app.urlopen") as remote:
+            self.assertEqual(client.get("/assets/private.txt").status_code, 404)
+            remote.assert_not_called()
+            remote.return_value.__enter__.return_value.read.return_value = b"<svg/>"
+            response = client.get("/assets/banner.svg")
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["X-Asset-Store"], "minio")
+            remote.assert_called_once_with("http://minio:9000/statics/banner.svg", timeout=2)
+
+    def test_storage_failure_is_visible_but_web_stays_ready(self):
+        client = create_app({"TESTING": True, "MINIO_URL": "http://minio:9000"}).test_client()
+        with patch("app.urlopen", side_effect=URLError("unavailable")):
+            self.assertEqual(client.get("/status").json["services"]["storage"], "disconnected")
+            self.assertEqual(client.get("/assets/banner.svg").status_code, 503)
+            self.assertEqual(client.get("/ready").status_code, 200)
 
 
 if __name__ == "__main__":

@@ -27,10 +27,6 @@ variable "secrets" {
   type      = map(string)
   sensitive = true
 }
-variable "gmail_enabled" {
-  type    = bool
-  default = false
-}
 variable "alert_email" {
   type    = string
   default = "joangelabert5@gmail.com"

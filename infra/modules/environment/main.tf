@@ -29,7 +29,7 @@ resource "docker_image" "web" {
     context = local.root
     tag     = ["xxaa2-web:${var.environment}"]
   }
-  triggers     = { source = sha256(join("", [for f in concat(tolist(fileset(local.root, "app/**")), tolist(fileset(local.root, "assets/**")), tolist(fileset(local.root, "tests/**")), ["Dockerfile", "requirements.txt", "scripts/seed_storage.py"]) : filesha256("${local.root}/${f}")])) }
+  triggers     = { source = sha256(join("", [for f in concat(tolist(fileset(local.root, "app/**")), tolist(fileset(local.root, "assets/**")), tolist(fileset(local.root, "tests/**")), ["Dockerfile", "requirements.txt", "scripts/seed_storage.py"]) : filesha256("${local.root}/${f}") if !strcontains(f, "__pycache__") && !endswith(f, ".pyc")])) }
   keep_locally = true
 }
 resource "docker_image" "minio" {
@@ -56,7 +56,7 @@ resource "docker_network" "net" {
   }
 }
 resource "docker_volume" "data" {
-  for_each = toset(["postgres", "minio", "prometheus", "grafana", "loki", "alloy", "alertmanager"])
+  for_each = toset(["postgres", "minio", "prometheus", "grafana", "loki", "alloy", "alertmanager", "mailpit"])
   name     = "${local.prefix}-${each.key}"
   labels {
     label = "xxaa.project"
@@ -109,7 +109,7 @@ module "minio" {
   environment = var.environment
   service     = "minio"
   image       = docker_image.minio.image_id
-  networks    = [docker_network.net["data"].name]
+  networks    = [docker_network.net["data"].name, docker_network.net["monitor"].name]
 
   aliases     = ["minio"]
   env         = ["MINIO_ROOT_USER=xxaa_admin", "MINIO_ROOT_PASSWORD=${var.secrets["minio"]}", "MINIO_PROMETHEUS_AUTH_TYPE=public"]

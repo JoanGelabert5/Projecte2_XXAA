@@ -118,10 +118,14 @@ def ha():
         wait_web('prod')
     wait_until(lambda: all(x['value'][1]=='1' for x in query('prod','up{job="web"}')),label='recuperació 3 rèpliques')
     before=int(docker('inspect',name,'--format','{{.RestartCount}}'))
-    docker('kill',name)
-    wait_until(lambda: int(docker('inspect',name,'--format','{{.RestartCount}}'))>before,label='reinici automàtic prod')
-    wait_web('prod')
-    report('PASS: Docker reinicia automàticament la rèplica prod després de matar el procés.')
+    try:
+        # La sortida del procés s'origina dins el contenidor. docker stop/kill és una ordre administrativa.
+        docker('exec',name,'python','-c','import os,signal; os.kill(1, signal.SIGTERM)')
+        wait_until(lambda: int(docker('inspect',name,'--format','{{.RestartCount}}'))>before,label='reinici automàtic prod')
+        wait_web('prod')
+        report('PASS: Docker reinicia automàticament prod quan finalitza el procés Gunicorn dins el contenidor.')
+    finally:
+        if docker('inspect',name,'--format','{{.State.Running}}')=='false': docker('start',name)
     dev='xxaa2-dev-web-1'
     try:
         docker('stop',dev);time.sleep(4)
@@ -169,9 +173,10 @@ def monitoring():
 
 def alert():
     env='prod';name='xxaa2-prod-web-1'
-    enabled=config(env)['gmail_enabled']
-    before=query(env,'sum(alertmanager_notifications_total{integration="email"})')
-    total_before=float(before[0]['value'][1]) if before else 0
+    assert docker('inspect',name,'--format','{{.State.Running}}')=='true', 'Cal arrencar la rèplica abans de provar una alerta nova'
+    wait_until(lambda: query(env,'up{job="web"}') and all(x['value'][1]=='1' for x in query(env,'up{job="web"}')),label='totes les rèpliques UP abans de la demo')
+    wait_until(lambda: not [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown'],timeout=180,label='resolució de qualsevol alerta anterior')
+    old_ids={m['ID'] for m in get(env,'mailpit','/api/v1/messages').get('messages',[])}
     try:
         docker('stop',name)
         report('Provocada una caiguda real: up{job="web"}=0. Esperant el llindar d’1 minut i la notificació...')
@@ -179,20 +184,16 @@ def alert():
             return [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown']
         alerts=wait_until(active,timeout=180,label='WebReplicaDown a Alertmanager')
         report('PASS: regla Prometheus WebReplicaDown en firing i rebuda per Alertmanager.')
-        if enabled:
-            def sent():
-                series=query(env,'sum(alertmanager_notifications_total{integration="email"})')
-                return series and float(series[0]['value'][1])>total_before
-            wait_until(sent,timeout=180,label='lliurament SMTP Gmail')
-            report('PASS: Alertmanager ha completat un enviament SMTP; comprova l’arribada a joangelabert5@gmail.com.')
-        else:
-            messages=wait_until(lambda: get(env,'mailpit','/api/v1/messages').get('messages'),timeout=90,label='correu a Mailpit')
-            assert any('WebReplicaDown' in m['Subject'] or 'InsufficientWebReplicas' in m['Subject'] for m in messages),messages
-            report('PASS: correu real capturat a Mailpit per joangelabert5@gmail.com. Gmail pendent de contrasenya d’aplicació.')
+        messages=wait_until(lambda: [m for m in get(env,'mailpit','/api/v1/messages').get('messages',[]) if m['ID'] not in old_ids and 'WebReplicaDown' in m['Subject']],timeout=90,label='nou correu WebReplicaDown a Mailpit')
+        assert messages
+        before_recovery_ids={m['ID'] for m in get(env,'mailpit','/api/v1/messages').get('messages',[])}
+        report('PASS: nou correu SMTP capturat a Mailpit per joangelabert5@gmail.com; entrega local de demostració, sense enviament extern.')
+
     finally:
         docker('start',name);wait_web(env)
     wait_until(lambda: not [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown'],timeout=180,label='alerta resolta')
-    report('PASS: rèplica recuperada i alerta resolta.')
+    resolved=wait_until(lambda: [m for m in get(env,'mailpit','/api/v1/messages').get('messages',[]) if m['ID'] not in before_recovery_ids and 'RESOLVED' in m['Subject'] and 'WebReplicaDown' in m['Subject']],timeout=90,label='correu de recuperació')
+    report('PASS: rèplica recuperada, alerta resolta i correu RESOLVED capturat.')
 
 if __name__=='__main__':
     action=sys.argv[1] if len(sys.argv)>1 else 'smoke'
