@@ -1,0 +1,46 @@
+groups:
+  - name: xxaa2
+    rules:
+      - alert: WebReplicaDown
+        expr: up{job="web"} == 0
+        for: ${duration}
+        labels: {severity: critical}
+        annotations:
+          summary: 'Rèplica web sense resposta: {{ $labels.replica }}'
+          description: 'Prometheus no pot llegir les mètriques d aquesta rèplica durant ${duration}.'
+      - alert: InsufficientWebReplicas
+        expr: sum(up{job="web"}) < ${replicas}
+        for: ${duration}
+        labels: {severity: warning}
+        annotations:
+          summary: 'Menys rèpliques disponibles de les ${replicas} previstes'
+      - alert: DependencyDown
+        expr: web_dependency_up == 0
+        for: ${duration}
+        labels: {severity: critical}
+        annotations:
+          summary: 'Dependència no disponible: {{ $labels.service }}'
+      - alert: TargetDown
+        expr: up{job!="web"} == 0
+        for: ${duration}
+        labels: {severity: warning}
+        annotations:
+          summary: 'Servei monitoritzat sense resposta: {{ $labels.instance }}'
+      - alert: ContainerHighCPU
+        expr: 100 * rate(container_cpu_usage_seconds_total{name!=""}[2m]) > ${cpu}
+        for: ${duration}
+        labels: {severity: warning}
+        annotations:
+          summary: 'CPU per damunt del ${cpu}% d un nucli: {{ $labels.name }}'
+      - alert: ContainerHighMemory
+        expr: (100 * container_memory_working_set_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""}) > ${memory} and container_spec_memory_limit_bytes{name!=""} > 0
+        for: ${duration}
+        labels: {severity: warning}
+        annotations:
+          summary: 'Memòria per damunt del ${memory}% del límit: {{ $labels.name }}'
+      - alert: HighHTTPErrorRate
+        expr: (sum(rate(web_requests_total{status=~"5.."}[2m])) / clamp_min(sum(rate(web_requests_total[2m])), 0.001)) > ${errors} and sum(increase(web_requests_total[2m])) >= 10
+        for: ${duration}
+        labels: {severity: warning}
+        annotations:
+          summary: 'Proporció de respostes HTTP 5xx superior al llindar'

@@ -1,0 +1,3 @@
+Fitxer estàtic compartit de la pràctica 2.
+Cada entorn disposa del seu bucket statics i volum MinIO independent.
+Les rèpliques web del mateix entorn consumeixen els mateixos objectes.

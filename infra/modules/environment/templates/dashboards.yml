@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: xxaa2
+    type: file
+    updateIntervalSeconds: 10
+    options:
+      path: /etc/grafana/dashboards

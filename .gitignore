@@ -1,0 +1,12 @@
+**/.terraform/*
+*.tfstate*
+*.tfplan
+**/secrets.auto.tfvars.json
+.secrets/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+tmp/
+*.log

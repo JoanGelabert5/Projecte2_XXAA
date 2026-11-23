@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Proves reals: HTTP, Terraform, failover, persistència, logs i notificacions."""
+import base64
+from collections import Counter
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+from urllib.error import HTTPError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
+import uuid
+
+from lab import ROOT, config
+
+PORTS = {'dev': {'web':8080,'grafana':3000,'prometheus':9090,'alertmanager':9093,'mailpit':8025}, 'prod': {'web':8081,'grafana':3001,'prometheus':9091,'alertmanager':9094,'mailpit':8026}}
+
+def report(message):
+    print(message, flush=True)
+
+def request(env, service, path, data=None, auth=False):
+    headers = {}
+    if data is not None:
+        headers['Content-Type'] = 'application/json'
+        data = json.dumps(data).encode()
+    if auth:
+        token = base64.b64encode(('admin:' + config(env)['secrets']['grafana']).encode()).decode()
+        headers['Authorization'] = 'Basic ' + token
+    req = Request(f'http://127.0.0.1:{PORTS[env][service]}{path}', data=data, headers=headers)
+    try: response = urlopen(req, timeout=12)
+    except HTTPError as exc: response = exc
+    raw = response.read()
+    parsed = json.loads(raw) if 'application/json' in response.headers.get('Content-Type','') else raw.decode()
+    return response.status, parsed, response.headers
+
+def get(env,service,path,**kwargs):
+    code,data,_ = request(env,service,path,**kwargs)
+    assert code == 200, f'{env} {service} {path}: HTTP {code}'
+    return data
+
+def query(env,expr):
+    return get(env,'prometheus','/api/v1/query?'+urlencode({'query':expr}))['data']['result']
+
+def wait_until(fn,timeout=120,label='condició'):
+    end=time.monotonic()+timeout
+    last=None
+    while time.monotonic()<end:
+        try:
+            last=fn()
+            if last: return last
+        except (OSError, AssertionError, KeyError) as exc: last=str(exc)
+        time.sleep(3)
+    raise AssertionError(f'Temps esgotat: {label}; darrer resultat: {last}')
+
+def docker(*args):
+    return subprocess.check_output(['docker',*args],text=True).strip()
+
+def wait_web(env):
+    return wait_until(lambda: get(env,'web','/status')['status']=='healthy',label=f'{env} saludable')
+
+def metrics_and_logs(env):
+    wait_until(lambda: query(env,'up') and all(x['value'][1]=='1' for x in query(env,'up')),label=f'{env}: targets Prometheus')
+    assert query(env,'container_memory_working_set_bytes{name!=""}'), 'Manca memòria real de contenidors'
+    wait_until(lambda: query(env,'rate(container_cpu_usage_seconds_total{name!=""}[1m])'),label='CPU cAdvisor')
+    get(env,'grafana','/api/health')
+    dash=get(env,'grafana','/api/dashboards/uid/xxaa2',auth=True)
+    assert any(p['type']=='logs' for p in dash['dashboard']['panels'])
+    # Correlaciona una petició única amb el log real consultat a través de Grafana.
+    code,data,headers=request(env,'web','/api/instance')
+    rid=headers['X-Request-ID']
+    logquery='{environment="'+env+'",service="web"} |= "'+rid+'"'
+    path='/api/datasources/proxy/uid/loki/loki/api/v1/query_range?'+urlencode({'query':logquery,'limit':10})
+    logs=wait_until(lambda: get(env,'grafana',path,auth=True)['data']['result'],label=f'log {rid} a Grafana')
+    assert logs
+    report(f'PASS {env}: mètriques CPU/memòria, tots els targets UP, dashboard i log correlacionat a Grafana ({rid}).')
+
+def smoke():
+    markers={}
+    for env,n in [('dev',2),('prod',3)]:
+        wait_web(env)
+        counts=Counter(get(env,'web','/api/instance')['instance'] for _ in range(n*6))
+        assert len(counts)==n, counts
+        assert max(counts.values())-min(counts.values())<=1, counts
+        html=get(env,'web','/')
+        assert 'HTML servit per xxaa2-'+env in html
+        code,asset,headers=request(env,'web','/assets/banner.svg')
+        assert code==200 and '<svg' in asset and headers['X-Asset-Store']=='minio'
+        marker=f'Evidència {env} · il·lusió 😀 {uuid.uuid4().hex[:10]}'
+        markers[env]=marker
+        code,note,_=request(env,'web','/api/notes',data={'content':marker})
+        assert code==201 and note['note']['content']==marker
+        notes=get(env,'web','/api/notes')
+        assert any(x['content']==marker for x in notes['notes'])
+        if env=='prod':
+            docker('exec','xxaa2-prod-redis','redis-cli','DEL','notes:list')
+            a=get(env,'web','/api/notes');b=get(env,'web','/api/notes')
+            assert a['cache']=='miss' and b['cache']=='hit', (a['cache'],b['cache'])
+        else: assert notes['cache']=='disabled'
+        report(f'PASS {env}: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {dict(counts)}.')
+        metrics_and_logs(env)
+    for env,other in [('dev','prod'),('prod','dev')]:
+        assert all(n['content']!=markers[other] for n in get(env,'web','/api/notes')['notes'])
+    report('PASS: dev i prod simultanis, dades aïllades i Redis MISS → HIT a prod.')
+
+def ha():
+    name='xxaa2-prod-web-1'
+    wait_web('prod')
+    try:
+        docker('stop',name)
+        time.sleep(6)
+        counts=Counter(get('prod','web','/api/instance')['instance'] for _ in range(24))
+        assert name not in counts and len(counts)==2,counts
+        report(f'PASS: una rèplica prod aturada; 24/24 peticions HTTP 200 a {dict(counts)}.')
+    finally:
+        docker('start',name)
+        wait_web('prod')
+    wait_until(lambda: all(x['value'][1]=='1' for x in query('prod','up{job="web"}')),label='recuperació 3 rèpliques')
+    before=int(docker('inspect',name,'--format','{{.RestartCount}}'))
+    docker('kill',name)
+    wait_until(lambda: int(docker('inspect',name,'--format','{{.RestartCount}}'))>before,label='reinici automàtic prod')
+    wait_web('prod')
+    report('PASS: Docker reinicia automàticament la rèplica prod després de matar el procés.')
+    dev='xxaa2-dev-web-1'
+    try:
+        docker('stop',dev);time.sleep(4)
+        assert docker('inspect',dev,'--format','{{.State.Running}}')=='false'
+        assert docker('inspect',dev,'--format','{{.HostConfig.RestartPolicy.Name}}')=='no'
+        report('PASS: dev no força reinici ni alta disponibilitat; la rèplica aturada es manté aturada.')
+    finally: docker('start',dev)
+    try:
+        docker('stop','xxaa2-prod-redis')
+        state=request('prod','web','/status')
+        assert state[0]==503 and state[1]['services']['cache']=='disconnected'
+        notes=get('prod','web','/api/notes')
+        assert notes['source']=='postgresql' and notes['cache']=='unavailable'
+        report('PASS: Redis caigut es reflecteix a /status, però HAProxy manté la web operativa amb PostgreSQL.')
+    finally:
+        docker('start','xxaa2-prod-redis');wait_web('prod')
+
+def persistence():
+    env='prod'
+    marker='Persistència '+uuid.uuid4().hex
+    code,note,_=request(env,'web','/api/notes',data={'content':marker});assert code==201
+    name='xxaa2-prod-db';old=docker('inspect',name,'--format','{{.Id}}')
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.environment.module.db.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+    assert proc.returncode==0,proc.stderr[-2000:]
+    new=docker('inspect',name,'--format','{{.Id}}');assert old!=new
+    wait_web(env)
+    sql='SELECT content FROM notes WHERE id='+str(note['note']['id'])
+    result=docker('exec',name,'sh','-c','PGPASSWORD="$DB_PASSWORD" psql -h 127.0.0.1 -U "$DB_USER" -d "$POSTGRES_DB" -At -c "$1"','sh',sql)
+    assert result==marker
+    report(f'PASS: PostgreSQL recreat {old[:12]} → {new[:12]}; nota #{note["note"]["id"]} conservada i comprovada per SQL directe.')
+
+def monitoring():
+    services=('prometheus','grafana','loki','alloy','cadvisor','alertmanager','socket-proxy','mailpit')
+    for env in ('dev','prod'):
+        names=[f'xxaa2-{env}-{s}' for s in services]
+        try:
+            docker('stop',*names)
+            for _ in range(6):
+                assert get(env,'web','/status')['status']=='healthy'
+            assert get(env,'web','/assets/guia.txt')
+            report(f'PASS {env}: tota la monitorització aturada; web, PostgreSQL, caché configurada i MinIO operatius.')
+        finally: docker('start',*names)
+        wait_web(env)
+    report('PASS: monitorització reiniciada als dos entorns.')
+
+def alert():
+    env='prod';name='xxaa2-prod-web-1'
+    enabled=config(env)['gmail_enabled']
+    before=query(env,'sum(alertmanager_notifications_total{integration="email"})')
+    total_before=float(before[0]['value'][1]) if before else 0
+    try:
+        docker('stop',name)
+        report('Provocada una caiguda real: up{job="web"}=0. Esperant el llindar d’1 minut i la notificació...')
+        def active():
+            return [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown']
+        alerts=wait_until(active,timeout=180,label='WebReplicaDown a Alertmanager')
+        report('PASS: regla Prometheus WebReplicaDown en firing i rebuda per Alertmanager.')
+        if enabled:
+            def sent():
+                series=query(env,'sum(alertmanager_notifications_total{integration="email"})')
+                return series and float(series[0]['value'][1])>total_before
+            wait_until(sent,timeout=180,label='lliurament SMTP Gmail')
+            report('PASS: Alertmanager ha completat un enviament SMTP; comprova l’arribada a joangelabert5@gmail.com.')
+        else:
+            messages=wait_until(lambda: get(env,'mailpit','/api/v1/messages').get('messages'),timeout=90,label='correu a Mailpit')
+            assert any('WebReplicaDown' in m['Subject'] or 'InsufficientWebReplicas' in m['Subject'] for m in messages),messages
+            report('PASS: correu real capturat a Mailpit per joangelabert5@gmail.com. Gmail pendent de contrasenya d’aplicació.')
+    finally:
+        docker('start',name);wait_web(env)
+    wait_until(lambda: not [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown'],timeout=180,label='alerta resolta')
+    report('PASS: rèplica recuperada i alerta resolta.')
+
+if __name__=='__main__':
+    action=sys.argv[1] if len(sys.argv)>1 else 'smoke'
+    if action not in ('smoke','ha','persistence','monitoring','alert'): raise SystemExit('Prova desconeguda')
+    folder=ROOT/'docs/evidencies';folder.mkdir(parents=True,exist_ok=True)
+    path=folder/(datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')+'-'+action+'.txt')
+    class Tee:
+        def __init__(self,file):self.file=file
+        def write(self,s):sys.__stdout__.write(s);self.file.write(s)
+        def flush(self):sys.__stdout__.flush();self.file.flush()
+    with path.open('w') as file:
+        sys.stdout=Tee(file)
+        report('Execució UTC: '+datetime.now(timezone.utc).isoformat())
+        try:
+            globals()[action]()
+            report('RESULTAT: PASS')
+        except Exception as exc:
+            report('RESULTAT: FAIL — '+str(exc));raise
+        finally: sys.stdout=sys.__stdout__
+    print('Evidència: '+str(path.relative_to(ROOT)))
