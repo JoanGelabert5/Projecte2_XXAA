@@ -1,21 +1,92 @@
 SHELL := /bin/bash
+.SHELLFLAGS := -eu -o pipefail -c
+.DEFAULT_GOAL := help
+# Les operacions sobre la mateixa infraestructura s'executen en sèrie.
+.NOTPARALLEL:
+
 ENV ?= all
 PYTHON ?= python3
-.DEFAULT_GOAL := help
+ifeq ($(ENV),all)
+ENVS := dev prod
+else ifeq ($(ENV),dev)
+ENVS := dev
+else ifeq ($(ENV),prod)
+ENVS := prod
+else
+$(error ENV ha de ser dev, prod o all)
+endif
+
+SERVICES := web lb db redis minio prometheus grafana loki alloy cadvisor alertmanager mailpit socket_proxy nginx_exporter
+DESTROY_TARGETS := $(addprefix -target=module.environment.module.,$(SERVICES))
+
 .PHONY: help setup init plan up up-dev up-prod stop start down status seed credentials unit validate test test-ha test-persistence test-alert test-monitoring test-nginx package
+
 help:
 	@echo 'make up | up-dev | up-prod | status | stop | start | validate | unit | test'
-	@echo 'make test-ha | test-persistence | test-alert | test-monitoring | test-nginx | credentials | package'
-setup init plan up stop start down status seed credentials unit:
+	@echo 'make setup | init | plan | seed | credentials | down | package'
+	@echo 'make test-ha | test-persistence | test-alert | test-monitoring | test-nginx'
+	@echo 'ENV=dev | prod | all (per defecte: all). Després de stop, usa start.'
+
+# Python només prepara secrets, mostra credencials i passa secrets al seed.
+setup seed credentials:
 	$(PYTHON) scripts/lab.py $@ $(ENV)
+
+init: setup
+	@for env in $(ENVS); do \
+		echo "Inicialització: $$env"; \
+		terraform -chdir=infra/environments/$$env init -input=false; \
+	done
+
+plan: setup
+	@for env in $(ENVS); do \
+		echo "Pla: $$env"; \
+		terraform -chdir=infra/environments/$$env init -input=false; \
+		terraform -chdir=infra/environments/$$env plan -input=false; \
+	done
+
+up: setup
+	@for env in $(ENVS); do \
+		echo "Desplegament: $$env"; \
+		terraform -chdir=infra/environments/$$env init -input=false; \
+		terraform -chdir=infra/environments/$$env apply -input=false -auto-approve; \
+	done
+
 up-dev:
-	$(PYTHON) scripts/lab.py up dev
+	$(MAKE) up ENV=dev
+
 up-prod:
-	$(PYTHON) scripts/lab.py up prod
+	$(MAKE) up ENV=prod
+
+status:
+	@for env in $(ENVS); do \
+		docker ps -a --filter label=xxaa.project=practica2 --filter label=xxaa.environment=$$env \
+			--format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'; \
+	done
+
+stop start:
+	@for env in $(ENVS); do \
+		names=$$(docker ps -a --filter label=xxaa.project=practica2 \
+			--filter label=xxaa.environment=$$env --format '{{.Names}}'); \
+		if [ -n "$$names" ]; then docker $@ $$names; fi; \
+	done
+
+down:
+	@for env in $(ENVS); do \
+		terraform -chdir=infra/environments/$$env destroy -auto-approve -input=false $(DESTROY_TARGETS); \
+		echo "$$env: contenidors retirats; es conserven volums, xarxes, imatges i estat Terraform."; \
+	done
+
+unit:
+	@for env in $(ENVS); do \
+		docker run --rm xxaa2-web:$$env python -m unittest discover -s tests -v; \
+	done
+
 validate:
 	terraform fmt -check -recursive infra
-	terraform -chdir=infra/environments/dev validate
-	terraform -chdir=infra/environments/prod validate
+	@for env in $(ENVS); do \
+		terraform -chdir=infra/environments/$$env validate; \
+	done
+
 test:
 	$(PYTHON) scripts/verify.py smoke
 test-ha:

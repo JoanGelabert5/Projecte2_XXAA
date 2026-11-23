@@ -187,6 +187,12 @@ Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un v
 
 ## Automatització i proves
 
+El `Makefile` executa directament Terraform i les ordres Docker de gestió: `init`, `plan`, `up`, `status`, `stop`, `start`, `down` i `unit`. `ENV=all` recorre primer dev i després prod; `ENV=dev` o `ENV=prod` selecciona un sol entorn. Si una ordre falla, l’execució s’atura. `make -n up` mostra les ordres sense desplegar.
+
+`scripts/lab.py` queda limitat a tres tasques: generar secrets aleatoris en JSON amb permisos 0600, mostrar les credencials i passar les credencials de MinIO al contenidor temporal de seed sense incloure la contrasenya als arguments de l’ordre. Les proves HTTP/S3 i l’empaquetat conserven els seus scripts Python perquè processen respostes, comproven resultats i verifiquen fitxers. Terraform continua definint la infraestructura; el Makefile n’executa les operacions.
+
+Després de `make stop`, usa `make start` per recuperar els mateixos contenidors. `make up` aplica també canvis de configuració i pot recrear recursos. Abans de treballar, comprova `docker context show`: aquesta pràctica usa `default`, amb el mateix motor que el socket fixat a Terraform.
+
 | Ordre | Acció |
 | --- | --- |
 | `make setup` | Genera secrets locals, conservant els existents. |
@@ -221,7 +227,8 @@ infra/environments/dev/      Root dev, tfvars, outputs i estat local
 infra/environments/prod/     Root prod, tfvars, outputs i estat local
 infra/modules/environment/  Xarxes, volums, serveis, observabilitat i plantilles
 infra/modules/service/      Recurs contenidor comú, ports, muntatges, logs i salut
-scripts/                     Inicialització, operacions, proves i empaquetat
+Makefile                     Ordres Terraform i Docker, selecció dev/prod
+scripts/                     Secrets, seed, proves i empaquetat
 tests/                       Proves unitàries de l'aplicació
 docs/                        Resultats, evidències i defensa
 ```
