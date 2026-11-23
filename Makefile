@@ -25,26 +25,27 @@ help:
 	@echo 'make up | up-dev | up-prod | status | stop | start | validate | unit | test'
 	@echo 'make setup | init | plan | seed | credentials | down | package'
 	@echo 'make test-ha | test-persistence | test-alert | test-monitoring | test-nginx'
-	@echo 'ENV=dev | prod | all (per defecte: all). Després de stop, usa start.'
+	@echo 'ENV=dev | prod | all (per defecte: all). Primera arrencada: make setup, després make up.'
+	@echo 'Després de make stop, usa make start.'
 
 # Python només prepara secrets, mostra credencials i passa secrets al seed.
 setup seed credentials:
 	$(PYTHON) scripts/lab.py $@ $(ENV)
 
-init: setup
+init:
 	@for env in $(ENVS); do \
 		echo "Inicialització: $$env"; \
 		terraform -chdir=infra/environments/$$env init -input=false; \
 	done
 
-plan: setup
+plan:
 	@for env in $(ENVS); do \
 		echo "Pla: $$env"; \
 		terraform -chdir=infra/environments/$$env init -input=false; \
 		terraform -chdir=infra/environments/$$env plan -input=false; \
 	done
 
-up: setup
+up:
 	@for env in $(ENVS); do \
 		echo "Desplegament: $$env"; \
 		terraform -chdir=infra/environments/$$env init -input=false; \

@@ -11,12 +11,13 @@ Requisits: Linux amb Docker Engine accessible a `/var/run/docker.sock`, Terrafor
 ```bash
 cd ~/Escritorio/XXAA_2
 export PATH="$HOME/.local/bin:$PATH"
+make setup
 make up
 make status
 make credentials
 ```
 
-`make up` genera secrets locals si encara no existeixen, inicialitza Terraform i aplica dev i prod. Els dos queden en marxa. `make credentials` mostra **només al teu terminal** les contrasenyes de Grafana i MinIO; no incloguis aquesta sortida en captures o commits.
+`make setup` genera els secrets locals una vegada, conservant els que ja existeixen. `make up` inicialitza Terraform i aplica dev i prod. Els dos queden en marxa. `make credentials` mostra **només al teu terminal** les contrasenyes de Grafana i MinIO; no incloguis aquesta sortida en captures o commits.
 
 | Servei | Dev | Prod |
 | --- | --- | --- |
@@ -187,7 +188,7 @@ Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un v
 
 ## Automatització i proves
 
-El `Makefile` executa directament Terraform i les ordres Docker de gestió: `init`, `plan`, `up`, `status`, `stop`, `start`, `down` i `unit`. `ENV=all` recorre primer dev i després prod; `ENV=dev` o `ENV=prod` selecciona un sol entorn. Si una ordre falla, l’execució s’atura. `make -n up` mostra les ordres sense desplegar.
+El `Makefile` executa directament Terraform i les ordres Docker de gestió: `init`, `plan`, `up`, `status`, `stop`, `start`, `down` i `unit`. `ENV=all` recorre primer dev i després prod; `ENV=dev` o `ENV=prod` selecciona un sol entorn. Si una ordre falla, l’execució s’atura. `make -n up` mostra les ordres sense desplegar. `init`, `plan` i `up` no criden el preparador Python: abans del primer `plan` o `up`, executa `make setup` (o `make setup ENV=dev` per preparar només dev). Els plans i desplegaments posteriors reutilitzen els fitxers de secrets existents.
 
 `scripts/lab.py` queda limitat a tres tasques: generar secrets aleatoris en JSON amb permisos 0600, mostrar les credencials i passar les credencials de MinIO al contenidor temporal de seed sense incloure la contrasenya als arguments de l’ordre. Les proves HTTP/S3 i l’empaquetat conserven els seus scripts Python perquè processen respostes, comproven resultats i verifiquen fitxers. Terraform continua definint la infraestructura; el Makefile n’executa les operacions.
 
