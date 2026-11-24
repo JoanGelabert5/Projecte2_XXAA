@@ -17,7 +17,7 @@ $(error ENV ha de ser dev, prod o all)
 endif
 
 SERVICES := web lb db redis minio prometheus grafana loki alloy cadvisor alertmanager mailpit socket_proxy nginx_exporter
-DESTROY_TARGETS := $(addprefix -target=module.environment.module.,$(SERVICES))
+DESTROY_TARGETS := $(addprefix -target=module.,$(SERVICES))
 
 .PHONY: help setup init plan up up-dev up-prod stop start down status seed credentials unit validate test test-ha test-persistence test-alert test-monitoring test-nginx package
 

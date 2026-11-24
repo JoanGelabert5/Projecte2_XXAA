@@ -1,0 +1,13 @@
+Migració del mòdul environment als roots dev i prod · 2026-11-24
+
+PASS dev: 41 recursos amb els IDs originals; només canvien les adreces Terraform.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+PASS dev: pla final sense canvis.
+PASS prod: 43 recursos amb els IDs originals; només canvien les adreces Terraform.
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.
+PASS prod: pla final sense canvis.
+
+PASS: make validate als dos entorns.
+PASS: plans de down revisats sense aplicar: 14 contenidors dev i 16 prod; cap volum, xarxa ni imatge destruït.
+PASS: integració completa a docs/evidencies/20261124T062939Z-smoke.txt.
+Els 30 contenidors han conservat el mateix ID; cap servei recreat.

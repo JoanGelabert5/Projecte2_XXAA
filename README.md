@@ -28,7 +28,7 @@ make credentials
 | MinIO (usuari `xxaa_admin`) | http://127.0.0.1:9001 | http://127.0.0.1:9101 |
 | Bústia SMTP Mailpit | http://127.0.0.1:8025 | http://127.0.0.1:8026 |
 
-Tots els ports publicats escolten només a `127.0.0.1`. PostgreSQL, Redis, l'API S3, Loki, Alloy, cAdvisor i l'API Docker no publiquen ports al host. Si algun port ja està ocupat, canvia'l al `terraform.tfvars` de l'entorn; adapta també els ports de les proves a `scripts/verify.py`.
+Tots els ports publicats escolten només a `127.0.0.1`. PostgreSQL, Redis, l'API S3, Loki, Alloy, cAdvisor i l'API Docker no publiquen ports al host. Si algun port ja està ocupat, canvia'l al bloc `ports` del servei a `main.tf` o `monitoring.tf` de l'entorn; actualitza també `outputs.tf` i els ports de les proves a `scripts/verify.py`.
 
 El provider queda fixat a `kreuzwerker/docker 4.6.0`, amb els fitxers de bloqueig versionats. Les imatges tenen etiquetes explícites; els digests de les imatges realment provades es documenten a les evidències. Les etiquetes, incloses les de PostgreSQL i Redis, no són garantia d'immutabilitat futura.
 
@@ -224,9 +224,9 @@ app/                         Flask, API, HTML i UI
 assets/                      Objectes que es carreguen a MinIO
 config/                      Dashboard Grafana i Dockerfile MinIO
 db/init.sh                   Usuari limitat i esquema PostgreSQL
-infra/environments/dev/      Root dev, tfvars, outputs i estat local
-infra/environments/prod/     Root prod, tfvars, outputs i estat local
-infra/modules/environment/  Xarxes, volums, serveis, observabilitat i plantilles
+infra/environments/dev/      Recursos i serveis de dev, 2 webs, sense Redis
+infra/environments/prod/     Recursos i serveis de prod, 3 webs i Redis
+infra/templates/            Configuracions compartides de Nginx i observabilitat
 infra/modules/service/      Recurs contenidor comú, ports, muntatges, logs i salut
 Makefile                     Ordres Terraform i Docker, selecció dev/prod
 scripts/                     Secrets, seed, proves i empaquetat
@@ -234,7 +234,11 @@ tests/                       Proves unitàries de l'aplicació
 docs/                        Resultats, evidències i defensa
 ```
 
-S'empren **dos roots Terraform** que reutilitzen els mateixos mòduls: cada root té el seu estat i el seu `terraform.tfvars`. Això permet tenir dev i prod simultanis sense que un canvi d'entorn destrueixi l'altre. No s'empren workspaces com a interruptor entre desplegaments.
+S'empren **dos roots Terraform independents**, `dev` i `prod`. Cadascun declara directament les imatges, xarxes, volums i serveis a `main.tf`, i la monitorització a `monitoring.tf`. No hi ha cap mòdul intermedi `environment`. Els noms d'entorn, el nombre de rèpliques, els ports i les polítiques de reinici són explícits a cada directori; Redis només es declara a prod. Els `.tfvars` públics contenen els llindars i el destinatari de les alertes, i els secrets continuen en fitxers locals separats.
+
+Es conserva el mòdul `service` per compartir la definició d'un contenidor (logs, límits, xarxes, muntatges i healthcheck), i `infra/templates` per compartir les plantilles dels fitxers de configuració. Les etiquetes `environment=dev/prod` continuen identificant els logs i les mètriques; aquesta etiqueta no és un mòdul Terraform.
+
+Cada root conserva el seu estat: aixecar prod no substitueix dev. Els fitxers `moved.tf` registren la migració de les adreces antigues, per exemple de `module.environment.module.lb` a `module.lb`. Permeten actualitzar un desplegament anterior sense destruir els seus recursos i no creen cap servei addicional. En una instal·lació nova no tenen cap recurs antic per moure.
 
 Un canvi de configuració que obliga a recrear contenidors pot provocar una interrupció durant `apply`: aquest laboratori no implementa desplegaments progressius.
 

@@ -161,7 +161,7 @@ def persistence():
     marker='Persistència '+uuid.uuid4().hex
     code,note,_=request(env,'web','/api/notes',data={'content':marker});assert code==201
     name='xxaa2-prod-db';old=docker('inspect',name,'--format','{{.Id}}')
-    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.environment.module.db.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.db.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
     assert proc.returncode==0,proc.stderr[-2000:]
     new=docker('inspect',name,'--format','{{.Id}}');assert old!=new
     wait_web(env)
@@ -189,7 +189,7 @@ print('objecte verificat')
         subprocess.run(['docker','run','--rm','--network','xxaa2-prod-data','-e','MINIO_ROOT_PASSWORD','-e','PROBE_KEY','-e','PROBE_VALUE','-e','PROBE_MODE','xxaa2-web:prod','python','-c',snippet],check=True,env=dict(credentials,PROBE_MODE=mode),capture_output=True,text=True)
     probe('write')
     old=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}')
-    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.environment.module.minio.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.minio.docker_container.this'],cwd=ROOT,capture_output=True,text=True)
     assert proc.returncode==0,proc.stderr[-2000:]
     new=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}');assert old!=new
     probe('read')
@@ -248,7 +248,7 @@ def nginx():
         docker('run','-d','--rm','--name',holder,'--network',network,'--ip',old_ip,'--memory','64m',
                'xxaa2-web:prod','python','-c','import time; time.sleep(180)')
         proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color',
-                            '-replace=module.environment.module.web[0].docker_container.this'],cwd=ROOT,capture_output=True,text=True)
+                            '-replace=module.web[0].docker_container.this'],cwd=ROOT,capture_output=True,text=True)
         assert proc.returncode==0,proc.stderr[-2000:]
         new_ip=address();assert new_ip!=old_ip,(old_ip,new_ip)
         wait_until(lambda: name in {get(env,'web','/api/instance')['instance'] for _ in range(12)},label='DNS Nginx amb IP nova')

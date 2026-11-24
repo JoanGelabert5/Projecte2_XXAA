@@ -4,13 +4,13 @@ Les ordres parteixen de `~/Escritorio/XXAA_2`. Si el terminal no troba Make, exe
 
 ## 1. Què hem migrat a Terraform? (1 min)
 
-«Partim de les notes de la pràctica 1. Terraform crea xarxes, volums, imatges i contenidors. Tenim dos roots independents que reutilitzen els mateixos mòduls; aixecar prod no substitueix dev.»
+«Partim de les notes de la pràctica 1. Terraform crea xarxes, volums, imatges i contenidors. Tenim dos roots independents que declaren directament els serveis i comparteixen només el mòdul de contenidor; aixecar prod no substitueix dev.»
 
 ```bash
 make status
 ```
 
-Mostra `infra/environments/dev/terraform.tfvars`, el de prod, `infra/modules/environment/main.tf` i `infra/modules/service/main.tf`. Explica variables, outputs, recursos i estat. El `.tfvars` públic no conté contrasenyes.
+Mostra `infra/environments/dev/main.tf`, `infra/environments/prod/main.tf`, els seus `monitoring.tf` i `infra/modules/service/main.tf`. Dev declara dues webs i prod tres més Redis. Ports i reinicis són explícits; els `.tfvars` públics només ajusten alertes. Explica recursos, outputs i els dos estats. `moved.tf` documenta la migració d’adreces i no crea contenidors. El `.tfvars` públic no conté contrasenyes.
 
 ## 2. Balancejador i política (2 min)
 

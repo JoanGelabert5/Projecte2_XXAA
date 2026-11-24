@@ -7,7 +7,7 @@ Les evidències de la versió anterior es conserven al [resultat històric amb H
 ## Què ha canviat
 
 - El balancejador de cada entorn ara és Nginx; les URLs web continuen als ports 8080 i 8081.
-- La plantilla és `infra/modules/environment/templates/nginx.conf.tftpl`. `upstream` agrupa les webs, amb pesos iguals i round-robin per defecte.
+- La plantilla és `infra/templates/nginx.conf.tftpl`. `upstream` agrupa les webs, amb pesos iguals i round-robin per defecte.
 - `max_fails=1 fail_timeout=5s` detecta fallades amb trànsit real. Nginx OSS no fa les sondes actives d'HAProxy a `/ready`. Docker continua comprovant `/ready` de les webs.
 - `zone`, `resolver` i `resolve` comparteixen estat entre workers i actualitzen IPs amb el DNS de Docker.
 - `proxy_next_upstream error timeout` permet reintents, però `non_idempotent` no s'activa: un POST ja enviat no es reenvia a un altre backend. No hi ha garantia de zero errors per a peticions en curs.
@@ -58,3 +58,11 @@ La capa web tolera fallades de rèpliques en un sol host. Nginx, PostgreSQL i Mi
 La retenció dels logs està configurada, però no s'ha esperat set dies per observar-ne l'esborrat. Mailpit captura SMTP local: no s'ha entregat cap missatge a Gmail. La prova de NginxDown comprova la mètrica de fallada; la prova completa de notificació SMTP provoca WebReplicaDown.
 
 El ZIP es regenera amb les fonts, documentació, captures, evidències i historial Git. Queden pendents la publicació pública a GitHub i l'entrega al campus. Les instruccions d'ús i la justificació detallada són al [README](../README.md) i al [guió de defensa](defensa.md).
+
+## Simplificació dels entorns · 24 de novembre de 2026
+
+S’ha eliminat el mòdul intermedi `environment`. Dev i prod defineixen directament recursos i serveis, amb rèpliques, ports i reinicis explícits. Comparteixen el mòdul `service` i les plantilles d’`infra/templates`. Els llindars d’alertes i els secrets continuen configurables.
+
+Els blocs `moved` han migrat 41 adreces de dev i 43 de prod. Els dos plans guardats s’han inspeccionat abans d’aplicar-los: totes les accions eren `no-op`. Les dues aplicacions han acabat amb **0 added, 0 changed, 0 destroyed**. S’han comparat tots els IDs amb els estats anteriors: cap contenidor, xarxa, volum, imatge ni recurs seed ha canviat d’ID. Els 30 contenidors existents s’han deixat en marxa. Les ordres de destrucció dirigida i les proves de reemplaçament ara usen adreces `module.<servei>`.
+
+Validació posterior: `make validate`, plans dev/prod sense canvis i [integració completa](evidencies/20261124T062939Z-smoke.txt) correcta. També s’han revisat, sense executar, els plans de `make down`: seleccionen els contenidors i preserven volums, xarxes i imatges. [Resum de la migració](evidencies/20261124-migracio-entorns.txt).

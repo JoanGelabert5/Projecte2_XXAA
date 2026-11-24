@@ -1,12 +1,3 @@
-variable "environment" {
-  type = string
-}
-variable "replicas" {
-  type = number
-}
-variable "ports" {
-  type = map(number)
-}
 variable "cpu_threshold" {
   type    = number
   default = 80
