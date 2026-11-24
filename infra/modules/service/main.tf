@@ -1,4 +1,4 @@
-resource "docker_container" "this" {
+resource "docker_container" "service" {
   name          = var.name
   image         = var.image
   env           = var.env
