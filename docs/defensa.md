@@ -1,16 +1,16 @@
 # Guió de defensa · 12–15 minuts
 
-Les ordres parteixen de `~/Escritorio/XXAA_2`. Si el terminal no troba Make, executa `export PATH="$HOME/.local/bin:$PATH"`. Mostra només les dades necessàries; no obris els secrets ni l'estat Terraform en una pantalla compartida.
+Les ordres parteixen de `~/Escritorio/XXAA_2`. Si el terminal no troba Make, executa `export PATH="$HOME/.local/bin:$PATH"`. El Makefile usa el context Docker `default`; per a les ordres Docker manuals, selecciona primer `docker context use default`. Mostra només les dades necessàries; no obris els secrets ni l'estat Terraform en una pantalla compartida.
 
 ## 1. Què hem migrat a Terraform? (1 min)
 
-«Partim de les notes de la pràctica 1. Terraform crea xarxes, volums, imatges i contenidors. Tenim dos roots independents que declaren directament els serveis i comparteixen només el mòdul de contenidor; aixecar prod no substitueix dev.»
+«Partim de les notes de la pràctica 1. Terraform crea xarxes, volums, imatges i contenidors. Tenim dos roots independents que declaren directament els serveis i reutilitzen mòduls específics per servei; aixecar prod no substitueix dev.»
 
 ```bash
 make status
 ```
 
-Mostra `infra/environments/dev/main.tf`, `infra/environments/prod/main.tf`, els seus `monitoring.tf` i `infra/modules/service/main.tf`. Dev declara dues webs i prod tres més Redis. Ports i reinicis són explícits; els `.tfvars` públics només ajusten alertes. Explica recursos, outputs i els dos estats. `moved.tf` documenta la migració d’adreces i no crea contenidors. El `.tfvars` públic no conté contrasenyes.
+Mostra `infra/environments/dev/main.tf`, `infra/environments/prod/main.tf`, els seus `monitoring.tf` i `infra/modules/minio/main.tf`, `variables.tf`, `outputs.tf` i `versions.tf`. Dev declara dues webs i prod tres més Redis. Ports i reinicis són explícits; els `.tfvars` públics només ajusten alertes. Explica com el root passa les xarxes, el volum i les credencials al mòdul MinIO, i com un tercer pot reutilitzar-lo. Les plantilles pròpies de cada servei viuen al seu mòdul. Explica recursos, outputs i els dos estats. `moved.tf` documenta la migració d’adreces i no crea contenidors. El `.tfvars` públic no conté contrasenyes.
 
 ## 2. Balancejador i política (2 min)
 
@@ -69,7 +69,7 @@ make test-alert
 
 Mentre espera el minut del llindar, continua fent peticions a la web: les altres rèpliques responen. Mostra l'alerta `WebReplicaDown`, el correu `FIRING` i, després de la recuperació, el correu `RESOLVED`.
 
-«El llindar és una mètrica real: `up == 0` durant un minut. Prometheus avalua la regla, Alertmanager agrupa i envia per SMTP, i Mailpit captura el correu. El destinatari és joangelabert5@gmail.com, però per acord de la pràctica l'entrega és local i no s'envia a Internet.»
+«El llindar és una mètrica real: `up == 0` durant un minut. Prometheus avalua la regla, Alertmanager agrupa i envia per SMTP, i Mailpit captura el correu. El destinatari és joangelabert5@gmail.com, i la captura de Mailpit acredita l'entrega local. Si hem activat Gmail, mostram també FIRING i RESOLVED a la bústia real.»
 
 La prova completa de tolerància de la web és:
 

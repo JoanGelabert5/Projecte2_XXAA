@@ -99,3 +99,13 @@ moved {
   from = module.environment.module.nginx_exporter
   to   = module.nginx_exporter
 }
+
+moved {
+  from = module.db
+  to   = module.postgresql
+}
+
+moved {
+  from = module.lb
+  to   = module.nginx
+}

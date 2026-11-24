@@ -161,7 +161,7 @@ def persistence():
     marker='Persistència '+uuid.uuid4().hex
     code,note,_=request(env,'web','/api/notes',data={'content':marker});assert code==201
     name='xxaa2-prod-db';old=docker('inspect',name,'--format','{{.Id}}')
-    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.db.docker_container.service'],cwd=ROOT,capture_output=True,text=True)
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.postgresql.docker_container.postgresql'],cwd=ROOT,capture_output=True,text=True)
     assert proc.returncode==0,proc.stderr[-2000:]
     new=docker('inspect',name,'--format','{{.Id}}');assert old!=new
     wait_web(env)
@@ -189,7 +189,7 @@ print('objecte verificat')
         subprocess.run(['docker','run','--rm','--network','xxaa2-prod-data','-e','MINIO_ROOT_PASSWORD','-e','PROBE_KEY','-e','PROBE_VALUE','-e','PROBE_MODE','xxaa2-web:prod','python','-c',snippet],check=True,env=dict(credentials,PROBE_MODE=mode),capture_output=True,text=True)
     probe('write')
     old=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}')
-    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.minio.docker_container.service'],cwd=ROOT,capture_output=True,text=True)
+    proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.minio.docker_container.minio'],cwd=ROOT,capture_output=True,text=True)
     assert proc.returncode==0,proc.stderr[-2000:]
     new=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}');assert old!=new
     probe('read')
@@ -225,13 +225,19 @@ def alert():
         messages=wait_until(lambda: [m for m in get(env,'mailpit','/api/v1/messages').get('messages',[]) if m['ID'] not in old_ids and 'WebReplicaDown' in m['Subject']],timeout=90,label='nou correu WebReplicaDown a Mailpit')
         assert messages
         before_recovery_ids={m['ID'] for m in get(env,'mailpit','/api/v1/messages').get('messages',[])}
-        report('PASS: nou correu SMTP capturat a Mailpit per joangelabert5@gmail.com; entrega local de demostració, sense enviament extern.')
+        report('PASS: nou correu SMTP capturat a Mailpit per joangelabert5@gmail.com.')
+        if config(env).get('smtp_enabled', False):
+            report('SMTP real configurat: comprova també el correu FIRING a Gmail. La còpia a Mailpit no acredita l’entrega externa.')
+        else:
+            report('Enviament extern desactivat; entrega local de demostració.')
 
     finally:
         docker('start',name);wait_web(env)
     wait_until(lambda: not [a for a in get(env,'alertmanager','/api/v2/alerts') if a['labels']['alertname']=='WebReplicaDown'],timeout=180,label='alerta resolta')
     resolved=wait_until(lambda: [m for m in get(env,'mailpit','/api/v1/messages').get('messages',[]) if m['ID'] not in before_recovery_ids and 'RESOLVED' in m['Subject'] and 'WebReplicaDown' in m['Subject']],timeout=90,label='correu de recuperació')
     report('PASS: rèplica recuperada, alerta resolta i correu RESOLVED capturat.')
+    if config(env).get('smtp_enabled', False):
+        report('Comprova també el correu RESOLVED a Gmail; aquest test no consulta la bústia externa.')
 
 
 def nginx():
@@ -248,7 +254,7 @@ def nginx():
         docker('run','-d','--rm','--name',holder,'--network',network,'--ip',old_ip,'--memory','64m',
                'xxaa2-web:prod','python','-c','import time; time.sleep(180)')
         proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color',
-                            '-replace=module.web[0].docker_container.service'],cwd=ROOT,capture_output=True,text=True)
+                            '-replace=module.web[0].docker_container.web'],cwd=ROOT,capture_output=True,text=True)
         assert proc.returncode==0,proc.stderr[-2000:]
         new_ip=address();assert new_ip!=old_ip,(old_ip,new_ip)
         wait_until(lambda: name in {get(env,'web','/api/instance')['instance'] for _ in range(12)},label='DNS Nginx amb IP nova')

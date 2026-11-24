@@ -2,7 +2,7 @@
 
 Infraestructura com a codi amb **Terraform i el provider Docker**, a partir de l'aplicació de notes de la pràctica 1. Desenvolupament i producció funcionen simultàniament: **2 rèpliques a dev i 3 a prod**, amb Nginx, PostgreSQL, MinIO independent i una plataforma de mètriques i logs per entorn. Producció incorpora Redis.
 
-Les alertes s'envien per SMTP a **Mailpit**, un servidor dins Docker, i es consulten a la seva bústia web. El destinatari dels missatges és `joangelabert5@gmail.com`, però **la demostració no envia correus a Internet**. Aquesta és la modalitat acordada per a la pràctica; no requereix contrasenyes de Gmail ni proveïdors externs.
+Les alertes s'envien per SMTP a **Mailpit**, un servidor dins Docker, i es consulten a la seva bústia web. Opcionalment, Alertmanager envia també al Gmail real `joangelabert5@gmail.com` mitjançant `smtp.gmail.com:587` amb STARTTLS i una contrasenya d'aplicació. L'enviament extern està desactivat per defecte fins que es configuren les credencials locals i s'aplica Terraform.
 
 ## Arrencada
 
@@ -163,7 +163,7 @@ Consultes a **Explore → Loki**:
 
 ## Alertes i demostració SMTP
 
-El recorregut és `Prometheus → Alertmanager → Mailpit:1025 → bústia web`. El servidor SMTP no publica el port 1025 al host i no retransmet a Internet. STARTTLS està desactivat només en aquesta connexió de laboratori entre contenidors. No cal configurar cap secret SMTP.
+El recorregut és `Prometheus → Alertmanager → Mailpit:1025 → bústia web`. El servidor SMTP no publica el port 1025 al host i no retransmet a Internet. STARTTLS està desactivat només en aquesta connexió de laboratori entre contenidors. Aquesta captura local no requereix cap secret SMTP. Amb `smtp_enabled = true`, Alertmanager envia una segona còpia directament a Gmail, amb STARTTLS obligatori i verificació del certificat.
 
 | Regla | Llindar per defecte | Persistència |
 | --- | --- | --- |
@@ -186,11 +186,39 @@ La prova atura **una** rèplica de prod, espera el pas a `firing`, comprova l'ar
 
 Si Prometheus o Alertmanager moren, no es garanteixen avisos. No hem afegit un vigilant extern perquè s'ha acceptat que la monitorització no tengui alta disponibilitat. La web ha de continuar funcionant igualment.
 
+### Activar el correu real amb Gmail
+
+1. Activa la verificació en dos passos al compte Google i crea una [contrasenya d'aplicació](https://support.google.com/mail/answer/185833) per a «Alertmanager XXAA2». No empris la contrasenya habitual ni la comparteixis al xat.
+2. Executa des d'un terminal interactiu:
+
+```bash
+make smtp-setup ENV=prod
+```
+
+L'ordre demana el compte i la clau sense mostrar-la, comprova STARTTLS i l'autenticació amb Google i, només si funcionen, actualitza `infra/environments/prod/secrets.auto.tfvars.json` amb permisos 600. Conserva els secrets existents. No envia correus ni aplica Terraform. Usa `ENV=all` per configurar els dos entorns.
+
+3. Amb els serveis en marxa, revisa i aplica:
+
+```bash
+make start ENV=prod
+terraform -chdir=infra/environments/prod plan
+terraform -chdir=infra/environments/prod apply
+make test-alert
+```
+
+El canvi de configuració pot recrear Alertmanager. Les alertes actives poden enviar correus quan s'apliqui. Comprova els missatges FIRING i RESOLVED a Gmail, inclosa la carpeta de correu brossa. El test automàtic verifica Mailpit; no consulta Gmail i no acredita per si mateix l'entrega externa.
+
+La clau es guarda dins `secrets.smtp`; l'usuari a `smtp_username` i l'activació a `smtp_enabled`. El fitxer local està exclòs de Git, del context Docker i del ZIP. Com els altres secrets carregats per Terraform, la clau també queda a l'estat local i a la configuració del contenidor: no comparteixis estats ni plans desats. El paquet comprova que les claus no s'hagin filtrat als fitxers lliurables.
+
+Per tornar a la captura exclusivament local, posa `"smtp_enabled": false` al fitxer local de secrets de l'entorn i aplica Terraform. Pots revocar la contrasenya d'aplicació al compte Google si ja no la necessites.
+
 ## Automatització i proves
+
+El Makefile exporta `DOCKER_CONTEXT=default` per defecte perquè Docker CLI i Terraform operin sobre el mateix daemon local (`/var/run/docker.sock`). No canvia la selecció global de `docker context`. Per a ordres Docker manuals de la defensa, usa `docker --context default ...` o selecciona `docker context use default`.
 
 El `Makefile` executa directament Terraform i les ordres Docker de gestió: `init`, `plan`, `up`, `status`, `stop`, `start`, `down` i `unit`. `ENV=all` recorre primer dev i després prod; `ENV=dev` o `ENV=prod` selecciona un sol entorn. Si una ordre falla, l’execució s’atura. `make -n up` mostra les ordres sense desplegar. `init`, `plan` i `up` no criden el preparador Python: abans del primer `plan` o `up`, executa `make setup` (o `make setup ENV=dev` per preparar només dev). Els plans i desplegaments posteriors reutilitzen els fitxers de secrets existents.
 
-`scripts/lab.py` queda limitat a tres tasques: generar secrets aleatoris en JSON amb permisos 0600, mostrar les credencials i passar les credencials de MinIO al contenidor temporal de seed sense incloure la contrasenya als arguments de l’ordre. Les proves HTTP/S3 i l’empaquetat conserven els seus scripts Python perquè processen respostes, comproven resultats i verifiquen fitxers. Terraform continua definint la infraestructura; el Makefile n’executa les operacions.
+`scripts/lab.py` prepara secrets locals i SMTP: generar secrets aleatoris en JSON amb permisos 0600, mostrar les credencials, verificar i desar la configuració SMTP, i passar les credencials de MinIO al contenidor temporal de seed sense incloure la contrasenya als arguments de l’ordre. Les proves HTTP/S3 i l’empaquetat conserven els seus scripts Python perquè processen respostes, comproven resultats i verifiquen fitxers. Terraform continua definint la infraestructura; el Makefile n’executa les operacions.
 
 Després de `make stop`, usa `make start` per recuperar els mateixos contenidors. `make up` aplica també canvis de configuració i pot recrear recursos. Abans de treballar, comprova `docker context show`: aquesta pràctica usa `default`, amb el mateix motor que el socket fixat a Terraform.
 
@@ -226,8 +254,7 @@ config/                      Dashboard Grafana i Dockerfile MinIO
 db/init.sh                   Usuari limitat i esquema PostgreSQL
 infra/environments/dev/      Recursos i serveis de dev, 2 webs, sense Redis
 infra/environments/prod/     Recursos i serveis de prod, 3 webs i Redis
-infra/templates/            Configuracions compartides de Nginx i observabilitat
-infra/modules/service/      Recurs contenidor comú, ports, muntatges, logs i salut
+infra/modules/<servei>/      Mòduls específics, variables, outputs i plantilles pròpies
 Makefile                     Ordres Terraform i Docker, selecció dev/prod
 scripts/                     Secrets, seed, proves i empaquetat
 tests/                       Proves unitàries de l'aplicació
@@ -236,9 +263,13 @@ docs/                        Resultats, evidències i defensa
 
 S'empren **dos roots Terraform independents**, `dev` i `prod`. Cadascun declara directament les imatges, xarxes, volums i serveis a `main.tf`, i la monitorització a `monitoring.tf`. No hi ha cap mòdul intermedi `environment`. Els noms d'entorn, el nombre de rèpliques, els ports i les polítiques de reinici són explícits a cada directori; Redis només es declara a prod. Els `.tfvars` públics contenen els llindars i el destinatari de les alertes, i els secrets continuen en fitxers locals separats.
 
-Es conserva el mòdul `service` per compartir la definició d'un contenidor (logs, límits, xarxes, muntatges i healthcheck), i `infra/templates` per compartir les plantilles dels fitxers de configuració. El recurs intern es diu `docker_container.service`; per exemple, el balancejador té l’adreça `module.lb.docker_container.service`. El `moved.tf` d’aquest mòdul conserva els contenidors que abans s’anomenaven `docker_container.this` a l’estat. Les etiquetes `environment=dev/prod` continuen identificant els logs i les mètriques; aquesta etiqueta no és un mòdul Terraform.
+Cada servei té un mòdul específic reutilitzable: `postgresql`, `redis`, `minio`, `web`, `nginx`, `prometheus`, `grafana`, `loki`, `alloy`, `alertmanager`, `mailpit`, `cadvisor`, `socket_proxy` i `nginx_exporter`. Cadascun inclou `main.tf`, `variables.tf`, `outputs.tf`, `versions.tf`, `moved.tf` i `README.md`; les plantilles pròpies viuen al seu directori `templates/`. No depenen d’un mòdul genèric `service` ni de rutes cap als entorns.
 
-Cada root conserva el seu estat: aixecar prod no substitueix dev. Els fitxers `moved.tf` registren la migració de les adreces antigues, per exemple de `module.environment.module.lb` a `module.lb`. Permeten actualitzar un desplegament anterior sense destruir els seus recursos i no creen cap servei addicional. En una instal·lació nova no tenen cap recurs antic per moure.
+Els entorns componen els serveis: passen imatges, xarxes, volums existents, ports i secrets. Els mòduls defineixen com funciona cada servei, inclosos els arguments d’arrencada, els fitxers de configuració, els muntatges i els healthchecks. Les imatges, les xarxes i els volums queden al root per conservar-ne el cicle de vida independent dels contenidors; `make down` continua preservant les dades.
+
+El recurs intern té el nom del servei: per exemple `module.nginx.docker_container.nginx` o `module.postgresql.docker_container.postgresql`. Els noms Docker (`xxaa2-prod-lb`, `xxaa2-prod-db`, etc.) i les etiquetes de mètriques i logs es conserven. El codi de l’aplicació, l’esquema SQL i el dashboard els aporta el consumidor quan correspon. Hi ha una guia de reutilització a [infra/modules/README.md](infra/modules/README.md).
+
+Cada root conserva el seu estat: aixecar prod no substitueix dev. Els fitxers `moved.tf` registren la migració de les adreces antigues, per exemple de `module.environment.module.lb` a `module.lb` i després a `module.nginx`. Permeten actualitzar un desplegament anterior sense destruir els seus recursos i no creen cap servei addicional. En una instal·lació nova no tenen cap recurs antic per moure.
 
 Un canvi de configuració que obliga a recrear contenidors pot provocar una interrupció durant `apply`: aquest laboratori no implementa desplegaments progressius.
 

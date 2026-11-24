@@ -1,0 +1,28 @@
+global:
+  resolve_timeout: 1m
+route:
+  receiver: smtp-demo
+  group_by: [alertname, environment]
+  group_wait: 10s
+  group_interval: 30s
+  repeat_interval: 4h
+receivers:
+  - name: smtp-demo
+    email_configs:
+      - to: '${alert_email}'
+        from: ${local_from}
+        smarthost: ${mailpit_target}
+        require_tls: false
+        send_resolved: true
+%{ if smtp_enabled ~}
+      - to: ${jsonencode(alert_email)}
+        from: ${jsonencode(smtp_username)}
+        smarthost: ${smtp_smarthost}
+        auth_username: ${jsonencode(smtp_username)}
+        auth_password: ${jsonencode(smtp_password)}
+        require_tls: true
+        tls_config:
+          server_name: ${smtp_server_name}
+          min_version: TLS12
+        send_resolved: true
+%{ endif ~}

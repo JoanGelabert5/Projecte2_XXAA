@@ -1,0 +1,25 @@
+Activació SMTP real de Gmail — prod
+Data UTC: 2026-11-24T08:18:54.702457+00:00
+
+Terraform: únic canvi aplicat, recreació de module.alertmanager.docker_container.service.
+Configuració en execució: smtp.gmail.com:587, STARTTLS obligatori, certificat verificat.
+Credencial carregada comprovada sense mostrar-la. amtool check-config: SUCCESS.
+Mailpit conserva la còpia local. Dev continua en mode local.
+
+Prova: make test-alert — RESULTAT PASS.
+Evidència automàtica: 20261124T081555Z-alert.txt.
+Caiguda real de xxaa2-prod-web-1, alerta WebReplicaDown FIRING, recuperació i RESOLVED.
+
+alertmanager_notifications_failed_total{integration="email",reason="clientError"} 0
+alertmanager_notifications_failed_total{integration="email",reason="contextCanceled"} 0
+alertmanager_notifications_failed_total{integration="email",reason="contextDeadlineExceeded"} 0
+alertmanager_notifications_failed_total{integration="email",reason="other"} 0
+alertmanager_notifications_failed_total{integration="email",reason="serverError"} 0
+alertmanager_notifications_total{integration="email"} 8
+Sense avisos ni errors als logs d’Alertmanager durant la prova.
+Rèplica: running healthy
+
+Els comptadors email són agregats de les dues integracions SMTP; per si sols no acrediten recepció a Gmail.
+Confirmació humana al xat: l'usuari ha confirmat «Sí, han arribat tots dos» per als correus FIRING i RESOLVED de WebReplicaDown a joangelabert5@gmail.com.
+No s'ha accedit a la bústia personal amb eines.
+Pla Terraform final de prod: sense canvis.

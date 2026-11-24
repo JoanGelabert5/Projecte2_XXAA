@@ -1,8 +1,20 @@
-# Resultats vigents amb Nginx · 23 de novembre de 2026
+# Resultats vigents amb Nginx · actualitzat el 24 de novembre de 2026
 
 La versió actual usa **Nginx Open Source 1.30.7**, amb round-robin, descoberta DNS de les rèpliques i detecció passiva de fallades. Els exporters oficials `nginx/nginx-prometheus-exporter:1.5.1` mantenen les mètriques del balancejador a Prometheus. Hi ha **30 contenidors: 14 dev i 16 prod**; els 28 serveis amb healthcheck Docker estan healthy i els dos exporters mínims es comproven amb Prometheus.
 
 Les evidències de la versió anterior es conserven al [resultat històric amb HAProxy](resultats-haproxy.md). No s'han reescrit ni presentat com si fossin proves de Nginx.
+
+## Mòduls per servei · 24 de novembre de 2026
+
+S’ha substituït el mòdul genèric de contenidor per 14 mòduls específics amb interfícies documentades i plantilles pròpies. La composició dev/prod continua als roots. La plantilla Nginx ara és `infra/modules/nginx/templates/nginx.conf.tftpl`; les referències anteriors d’aquest document corresponen a les verificacions històriques.
+
+La migració amb `moved` conserva els 30 contenidors originals: **0 altes, 0 modificacions i 0 baixes** als dos entorns. Els plans finals no tenen canvis. Durant la migració es va validar un exemple MinIO copiat fora del projecte; posteriorment s’ha retirat la carpeta d’exemple del lliurament. També s’han comprovat els plans de retirada sense eliminar dades.
+
+- [Evidència de la migració i verificacions](evidencies/20261124-moduls-per-servei.txt).
+- [Integració després de la migració: PASS](evidencies/20261124T171603Z-smoke.txt).
+- [Intent inicial amb context Docker incorrecte](evidencies/20261124T171458Z-smoke.txt): conservat per transparència. El Makefile usa ara el daemon `default` per defecte, igual que Terraform.
+- [SMTP Gmail verificat anteriorment](evidencies/20261124-smtp-gmail.txt): la configuració i les credencials es conserven.
+
 
 ## Què ha canviat
 

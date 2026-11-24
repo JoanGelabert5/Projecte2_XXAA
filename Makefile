@@ -6,6 +6,9 @@ SHELL := /bin/bash
 
 ENV ?= all
 PYTHON ?= python3
+# Mateix daemon que el provider Terraform; no modifica el context global del CLI.
+DOCKER_CONTEXT ?= default
+export DOCKER_CONTEXT
 ifeq ($(ENV),all)
 ENVS := dev prod
 else ifeq ($(ENV),dev)
@@ -16,20 +19,20 @@ else
 $(error ENV ha de ser dev, prod o all)
 endif
 
-SERVICES := web lb db redis minio prometheus grafana loki alloy cadvisor alertmanager mailpit socket_proxy nginx_exporter
+SERVICES := web nginx postgresql redis minio prometheus grafana loki alloy cadvisor alertmanager mailpit socket_proxy nginx_exporter
 DESTROY_TARGETS := $(addprefix -target=module.,$(SERVICES))
 
-.PHONY: help setup init plan up up-dev up-prod stop start down status seed credentials unit validate test test-ha test-persistence test-alert test-monitoring test-nginx package
+.PHONY: help smtp-setup setup init plan up up-dev up-prod stop start down status seed credentials unit validate test test-ha test-persistence test-alert test-monitoring test-nginx package
 
 help:
 	@echo 'make up | up-dev | up-prod | status | stop | start | validate | unit | test'
-	@echo 'make setup | init | plan | seed | credentials | down | package'
+	@echo 'make setup | init | plan | seed | credentials | smtp-setup | down | package'
 	@echo 'make test-ha | test-persistence | test-alert | test-monitoring | test-nginx'
 	@echo 'ENV=dev | prod | all (per defecte: all). Primera arrencada: make setup, després make up.'
 	@echo 'Després de make stop, usa make start.'
 
 # Python només prepara secrets, mostra credencials i passa secrets al seed.
-setup seed credentials:
+setup seed credentials smtp-setup:
 	$(PYTHON) scripts/lab.py $@ $(ENV)
 
 init:

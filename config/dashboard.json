@@ -1,6 +1,6 @@
 {
   "uid": "xxaa2",
-  "title": "Xarxes Avan\u00e7ades \u00b7 Pr\u00e0ctica 2",
+  "title": "Xarxes Avançades Practica 2",
   "schemaVersion": 39,
   "version": 1,
   "refresh": "10s",
@@ -11,7 +11,7 @@
   "panels": [
     {
       "id": 1,
-      "title": "R\u00e8pliques web disponibles",
+      "title": "Rèpliques web disponibles",
       "type": "stat",
       "gridPos": {
         "x": 0,
@@ -69,7 +69,7 @@
     },
     {
       "id": 3,
-      "title": "Depend\u00e8ncies disponibles",
+      "title": "Dependències disponibles",
       "type": "stat",
       "gridPos": {
         "x": 12,
@@ -156,7 +156,7 @@
     },
     {
       "id": 6,
-      "title": "Mem\u00f2ria per contenidor",
+      "title": "Memòria per contenidor",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -185,7 +185,7 @@
     },
     {
       "id": 7,
-      "title": "Peticions per r\u00e8plica",
+      "title": "Peticions per rèplica",
       "type": "timeseries",
       "gridPos": {
         "x": 0,
@@ -214,7 +214,7 @@
     },
     {
       "id": 8,
-      "title": "Lat\u00e8ncia p95",
+      "title": "Latència p95",
       "type": "timeseries",
       "gridPos": {
         "x": 12,
@@ -243,7 +243,7 @@
     },
     {
       "id": 9,
-      "title": "Logs centralitzats \u00b7 tots els serveis",
+      "title": "Logs centralitzats per tots els serveis",
       "type": "logs",
       "gridPos": {
         "x": 0,

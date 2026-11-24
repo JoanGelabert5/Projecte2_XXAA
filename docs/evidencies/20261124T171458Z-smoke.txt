@@ -1,0 +1,4 @@
+Execució UTC: 2026-11-24T17:14:58.201345+00:00
+PASS dev: HTTP, UI, Unicode, PostgreSQL, MinIO i balanceig {'xxaa2-dev-web-1': 6, 'xxaa2-dev-web-2': 6}.
+PASS dev: mètriques CPU/memòria, Nginx UP amb comptador HTTP, tots els targets UP, dashboard i logs web/Nginx correlacionats a Grafana (ea29eb366f144dbf87bec4a34eeb1929).
+RESULTAT: FAIL — Command '['docker', 'exec', 'xxaa2-prod-redis', 'redis-cli', 'DEL', 'notes:list']' returned non-zero exit status 1.

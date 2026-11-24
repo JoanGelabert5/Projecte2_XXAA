@@ -1,0 +1,36 @@
+logging { level = "warn" }
+
+discovery.docker "containers" {
+  host = "${docker_endpoint}"
+  refresh_interval = "5s"
+  filter {
+    name = "label"
+    values = ["xxaa.project=${project}", "xxaa.environment=${environment}"]
+  }
+}
+discovery.relabel "logs" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex = "/(.*)"
+    target_label = "container"
+    replacement = "$1"
+  }
+  rule {
+    source_labels = ["__meta_docker_container_label_xxaa_service"]
+    target_label = "service"
+  }
+  rule {
+    target_label = "environment"
+    replacement = "${environment}"
+  }
+}
+loki.source.docker "containers" {
+  host = "${docker_endpoint}"
+  targets = discovery.relabel.logs.output
+  relabel_rules = discovery.relabel.logs.rules
+  forward_to = [loki.write.local.receiver]
+}
+loki.write "local" {
+  endpoint { url = "${loki_push_url}" }
+}

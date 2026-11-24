@@ -22,3 +22,14 @@ variable "alert_email" {
   type    = string
   default = "joangelabert5@gmail.com"
 }
+
+variable "smtp_enabled" {
+  description = "Envia també per Gmail; Mailpit continua rebent una còpia local."
+  type        = bool
+  default     = false
+}
+variable "smtp_username" {
+  description = "Compte Gmail emissor; la clau d'aplicació és secrets.smtp."
+  type        = string
+  default     = ""
+}

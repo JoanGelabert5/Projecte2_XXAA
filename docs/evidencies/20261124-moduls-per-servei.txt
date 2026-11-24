@@ -1,0 +1,18 @@
+Migració a mòduls específics — 2026-11-24T17:17:42.170401+00:00
+
+14 mòduls: postgresql, redis, minio, web, nginx, prometheus, grafana, loki, alloy, alertmanager, mailpit, cadvisor, socket_proxy, nginx_exporter.
+Cada mòdul té main.tf, variables.tf, outputs.tf, versions.tf, moved.tf i README; plantilles pròpies quan correspon.
+Dev i prod mantenen estat independent; imatges, xarxes i volums gestionats als roots.
+Plans previs a la refactorització: cap canvi als dos entorns.
+Migració aplicada: 14 adreces de contenidor a dev i 16 a prod.
+Aplicacions: 0 afegits, 0 modificats, 0 destruïts als dos entorns.
+Verificat: els 30 identificadors Docker coincideixen abans i després.
+Terraform fmt i validate correctes. Plans finals: sense canvis.
+Pla de make down: 14 contenidors dev / 16 prod, cap volum/xarxa/imatge eliminat. No s’ha executat destroy.
+Exemple MinIO copiat a un directori temporal independent: init i validate correctes; no desplegat.
+Dashboard existent i fitxers locals de secrets preservats byte a byte.
+Primera prova smoke: fallo de Docker CLI per context global desktop-linux; Redis no trobat en aquell daemon.
+Prova repetida amb DOCKER_CONTEXT=default: PASS (20261124T171603Z-smoke.txt).
+Validats HTTP, PostgreSQL, objectes MinIO, round-robin, Redis MISS/HIT, mètriques, logs correlacionats i aïllament dev/prod.
+Makefile ara usa DOCKER_CONTEXT=default per defecte, coherent amb el provider; no canvia el context global.
+No s’han repetit les proves disruptives HA/persistència/alertes: cap contenidor ni configuració desplegada ha canviat.

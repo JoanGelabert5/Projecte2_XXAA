@@ -68,74 +68,58 @@ resource "docker_volume" "data" {
   # Un destroy exigeix retirar expressament aquesta protecció.
   lifecycle { prevent_destroy = true }
 }
-module "db" {
-  source      = "../../modules/service"
-  name        = "${local.prefix}-db"
-  environment = "dev"
-  service     = "db"
-  image       = docker_image.services["postgres"].image_id
-  networks    = [docker_network.net["data"].name]
-
-  aliases     = ["db"]
-  env         = ["POSTGRES_DB=notes", "POSTGRES_USER=postgres", "POSTGRES_PASSWORD=${var.secrets["db_admin"]}", "DB_USER=notes_app", "DB_PASSWORD=${var.secrets["db_app"]}"]
-  mounts      = [{ target = "/var/lib/postgresql/data", source = docker_volume.data["postgres"].name }]
-  uploads     = { "/docker-entrypoint-initdb.d/01-init.sh" = file("${local.root}/db/init.sh") }
-  healthcheck = ["CMD-SHELL", "PGPASSWORD=\"$DB_PASSWORD\" psql -h 127.0.0.1 -U \"$DB_USER\" -d \"$POSTGRES_DB\" -v ON_ERROR_STOP=1 -c 'SELECT 1 FROM notes LIMIT 1' >/dev/null"]
-  wait        = true
-  restart     = "no"
-  memory      = 384
+module "postgresql" {
+  source            = "../../modules/postgresql"
+  name              = "${local.prefix}-db"
+  environment       = "dev"
+  image             = docker_image.services["postgres"].image_id
+  networks          = [docker_network.net["data"].name]
+  volume_name       = docker_volume.data["postgres"].name
+  database          = "notes"
+  app_user          = "notes_app"
+  admin_password    = var.secrets["db_admin"]
+  app_password      = var.secrets["db_app"]
+  init_script       = file("${local.root}/db/init.sh")
+  healthcheck_query = "SELECT 1 FROM notes LIMIT 1"
+  restart           = "no"
 }
 module "minio" {
-  source      = "../../modules/service"
-  name        = "${local.prefix}-minio"
-  environment = "dev"
-  service     = "minio"
-  image       = docker_image.minio.image_id
-  networks    = [docker_network.net["data"].name, docker_network.net["monitor"].name]
-
-  aliases     = ["minio"]
-  env         = ["MINIO_ROOT_USER=xxaa_admin", "MINIO_ROOT_PASSWORD=${var.secrets["minio"]}", "MINIO_PROMETHEUS_AUTH_TYPE=public"]
-  mounts      = [{ target = "/data", source = docker_volume.data["minio"].name }]
-  ports       = { "9001" = 9001 }
-  healthcheck = ["CMD", "curl", "-fsS", "http://127.0.0.1:9000/minio/health/live"]
-  wait        = true
-  restart     = "no"
-  memory      = 512
+  source        = "../../modules/minio"
+  name          = "${local.prefix}-minio"
+  environment   = "dev"
+  image         = docker_image.minio.image_id
+  networks      = [docker_network.net["data"].name, docker_network.net["monitor"].name]
+  volume_name   = docker_volume.data["minio"].name
+  host_port     = 9001
+  root_password = var.secrets["minio"]
+  restart       = "no"
 }
 module "web" {
-  count       = 2
-  source      = "../../modules/service"
-  name        = local.web_names[count.index]
-  environment = "dev"
-  service     = "web"
-  image       = docker_image.web.image_id
-  networks    = [docker_network.net["front"].name, docker_network.net["data"].name]
-
-  aliases     = ["web-${count.index + 1}"]
-  env         = ["APP_ENV=dev", "INSTANCE_ID=${local.web_names[count.index]}", "DB_HOST=db", "DB_NAME=notes", "DB_USER=notes_app", "DB_PASSWORD=${var.secrets["db_app"]}", "CACHE_ENABLED=false", "REDIS_HOST=cache", "REDIS_PASSWORD=${var.secrets["redis"]}", "MINIO_URL=http://minio:9000"]
-  healthcheck = ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/ready', timeout=5)"]
-  wait        = true
-  read_only   = true
-  tmpfs       = { "/tmp" = "rw,noexec,nosuid,size=64m" }
-  restart     = "no"
-  memory      = 192
-  depends_on  = [module.db, module.minio, terraform_data.seed]
+  count             = 2
+  source            = "../../modules/web"
+  name              = local.web_names[count.index]
+  environment       = "dev"
+  image             = docker_image.web.image_id
+  networks          = [docker_network.net["front"].name, docker_network.net["data"].name]
+  database_name     = "notes"
+  database_user     = "notes_app"
+  database_password = var.secrets["db_app"]
+  redis_password    = var.secrets["redis"]
+  cache_enabled     = false
+  instance_id       = local.web_names[count.index]
+  aliases           = ["web-${count.index + 1}"]
+  restart           = "no"
+  depends_on        = [module.postgresql, module.minio, terraform_data.seed]
 }
-module "lb" {
-  source      = "../../modules/service"
+module "nginx" {
+  source      = "../../modules/nginx"
   name        = "${local.prefix}-lb"
   environment = "dev"
-  service     = "lb"
   image       = docker_image.services["nginx"].image_id
   networks    = [docker_network.net["front"].name, docker_network.net["monitor"].name]
-
-  aliases     = ["lb"]
-  ports       = { "8080" = 8080 }
-  uploads     = { "/etc/nginx/nginx.conf" = templatefile("${path.module}/../../templates/nginx.conf.tftpl", { web_names = local.web_names, environment = "dev" }) }
-  healthcheck = ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8082/health"]
-  wait        = true
+  host_port   = 8080
+  web_names   = local.web_names
   restart     = "no"
-  memory      = 128
   depends_on  = [module.web]
 }
 
