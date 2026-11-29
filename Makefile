@@ -6,9 +6,6 @@ SHELL := /bin/bash
 
 ENV ?= all
 PYTHON ?= python3
-# Mateix daemon que el provider Terraform; no modifica el context global del CLI.
-DOCKER_CONTEXT ?= default
-export DOCKER_CONTEXT
 ifeq ($(ENV),all)
 ENVS := dev prod
 else ifeq ($(ENV),dev)
@@ -63,15 +60,15 @@ up-prod:
 
 status:
 	@for env in $(ENVS); do \
-		docker ps -a --filter label=xxaa.project=practica2 --filter label=xxaa.environment=$$env \
+		docker --host unix:///var/run/docker.sock ps -a --filter label=xxaa.project=practica2 --filter label=xxaa.environment=$$env \
 			--format 'table {{.Names}}\t{{.Status}}\t{{.Ports}}'; \
 	done
 
 stop start:
 	@for env in $(ENVS); do \
-		names=$$(docker ps -a --filter label=xxaa.project=practica2 \
+		names=$$(docker --host unix:///var/run/docker.sock ps -a --filter label=xxaa.project=practica2 \
 			--filter label=xxaa.environment=$$env --format '{{.Names}}'); \
-		if [ -n "$$names" ]; then docker $@ $$names; fi; \
+		if [ -n "$$names" ]; then docker --host unix:///var/run/docker.sock $@ $$names; fi; \
 	done
 
 down:
@@ -82,7 +79,7 @@ down:
 
 unit:
 	@for env in $(ENVS); do \
-		docker run --rm xxaa2-web:$$env python -m unittest discover -s tests -v; \
+		docker --host unix:///var/run/docker.sock run --rm xxaa2-web:$$env python -m unittest discover -s tests -v; \
 	done
 
 validate:

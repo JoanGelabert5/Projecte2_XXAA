@@ -73,7 +73,7 @@ def smtp_setup(envs):
 def seed(env):
     cfg = config(env)['secrets']
     private_env = dict(os.environ, MINIO_ENDPOINT='minio:9000', MINIO_ROOT_USER='xxaa_admin', MINIO_ROOT_PASSWORD=cfg['minio'])
-    run(['docker', 'run', '--rm', '--network', f'xxaa2-{env}-data', '-e', 'MINIO_ENDPOINT', '-e', 'MINIO_ROOT_USER', '-e', 'MINIO_ROOT_PASSWORD', f'xxaa2-web:{env}', 'python', '/app/scripts/seed_storage.py'], env=private_env)
+    run(['docker', '--host', 'unix:///var/run/docker.sock', 'run', '--rm', '--network', f'xxaa2-{env}-data', '-e', 'MINIO_ENDPOINT', '-e', 'MINIO_ROOT_USER', '-e', 'MINIO_ROOT_PASSWORD', f'xxaa2-web:{env}', 'python', '/app/scripts/seed_storage.py'], env=private_env)
 
 def main():
     parser = argparse.ArgumentParser()

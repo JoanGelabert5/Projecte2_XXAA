@@ -4,6 +4,8 @@ Infraestructura com a codi amb **Terraform i el provider Docker**, a partir de l
 
 Les alertes s'envien per SMTP a **Mailpit**, un servidor dins Docker, i es consulten a la seva bústia web. Opcionalment, Alertmanager envia també al Gmail real `joangelabert5@gmail.com` mitjançant `smtp.gmail.com:587` amb STARTTLS i una contrasenya d'aplicació. L'enviament extern està desactivat per defecte fins que es configuren les credencials locals i s'aplica Terraform.
 
+La revisió de lliurament pren com a referència únicament **Pràctica 2 - Infraestructure as Code-1.pdf**. [Guia d’estudi](docs/estudi.md) · [Presentació de 10–15 minuts](docs/defensa.md) · [Resultats verificats](docs/resultats.md).
+
 ## Arrencada
 
 Requisits: Linux amb Docker Engine accessible a `/var/run/docker.sock`, Terraform 1.7 o posterior (inferior a 2), Python 3 i Make. Recomanat: 8 GB de RAM disponibles i uns 10 GB de disc per a imatges i compilació. En un Ubuntu nou, Make es pot instal·lar amb `sudo apt install make`; en aquest ordinador ja hi ha una còpia local a `~/.local/bin/make`. La primera arrencada necessita Internet per descarregar imatges, el provider i compilar MinIO. Les dependències Python s'instal·len dins la imatge.
@@ -11,6 +13,7 @@ Requisits: Linux amb Docker Engine accessible a `/var/run/docker.sock`, Terrafor
 ```bash
 cd ~/Escritorio/XXAA_2
 export PATH="$HOME/.local/bin:$PATH"
+unset DOCKER_CONTEXT DOCKER_HOST
 make setup
 make up
 make status
@@ -73,12 +76,12 @@ Cada entorn té quatre xarxes Docker: `front` per al balancejador i les webs; `d
 | Rèpliques web | 2 | 3 |
 | Balanceig i identificació visual | Sí | Sí |
 | Reinici automàtic de web, dades i balancejador | No | `unless-stopped` |
-| Redis | No, seguint l'abast de la pràctica 1 | Sí, lectura real i invalidació en escriure |
+| Redis | No, segons la configuració actual | Sí, lectura real i invalidació en escriure |
 | MinIO | Instància i volum propis | Instància i volum propis |
 | Mètriques, logs i alertes SMTP locals | Sí | Sí |
 | Alta disponibilitat de monitorització | No | No |
 
-La petició de desplegar els serveis de dev es combina amb l'excepció de la pràctica 1: la caché s'utilitza només a prod. La resta dels components nous es despleguen als dos entorns.
+La configuració actual utilitza Redis només a prod. L'enunciat de la pràctica 2 explicita la caché a producció i també demana desplegar tots els serveis a dev; es manté la decisió de caché només a prod acordada durant el desenvolupament. La resta dels components es despleguen als dos entorns.
 
 ## Per què Nginx i round-robin?
 
@@ -214,13 +217,13 @@ Per tornar a la captura exclusivament local, posa `"smtp_enabled": false` al fit
 
 ## Automatització i proves
 
-El Makefile exporta `DOCKER_CONTEXT=default` per defecte perquè Docker CLI i Terraform operin sobre el mateix daemon local (`/var/run/docker.sock`). No canvia la selecció global de `docker context`. Per a ordres Docker manuals de la defensa, usa `docker --context default ...` o selecciona `docker context use default`.
+Les ordres Docker del Makefile i dels scripts passen `--host unix:///var/run/docker.sock` per connectar amb el mateix motor local que Terraform. El Makefile no defineix ni exporta variables Docker i no modifica el context global. Per a ordres Docker manuals, usa també `docker --host unix:///var/run/docker.sock ...`. Si el terminal exporta `DOCKER_CONTEXT`, executa `unset DOCKER_CONTEXT` abans de Make o Terraform: el provider dona prioritat a aquesta variable sobre el `host` de `versions.tf`, i el valor `default` pot provocar `Error loading Docker context 'default': context 'default' not found`. No cal fer-ho quan la variable ja no està definida.
 
 El `Makefile` executa directament Terraform i les ordres Docker de gestió: `init`, `plan`, `up`, `status`, `stop`, `start`, `down` i `unit`. `ENV=all` recorre primer dev i després prod; `ENV=dev` o `ENV=prod` selecciona un sol entorn. Si una ordre falla, l’execució s’atura. `make -n up` mostra les ordres sense desplegar. `init`, `plan` i `up` no criden el preparador Python: abans del primer `plan` o `up`, executa `make setup` (o `make setup ENV=dev` per preparar només dev). Els plans i desplegaments posteriors reutilitzen els fitxers de secrets existents.
 
 `scripts/lab.py` prepara secrets locals i SMTP: generar secrets aleatoris en JSON amb permisos 0600, mostrar les credencials, verificar i desar la configuració SMTP, i passar les credencials de MinIO al contenidor temporal de seed sense incloure la contrasenya als arguments de l’ordre. Les proves HTTP/S3 i l’empaquetat conserven els seus scripts Python perquè processen respostes, comproven resultats i verifiquen fitxers. Terraform continua definint la infraestructura; el Makefile n’executa les operacions.
 
-Després de `make stop`, usa `make start` per recuperar els mateixos contenidors. `make up` aplica també canvis de configuració i pot recrear recursos. Abans de treballar, comprova `docker context show`: aquesta pràctica usa `default`, amb el mateix motor que el socket fixat a Terraform.
+Després de `make stop`, usa `make start` per recuperar els mateixos contenidors. `make up` aplica també canvis de configuració i pot recrear recursos. Abans de treballar, comprova `docker --host unix:///var/run/docker.sock info`: aquesta pràctica necessita que el motor local respongui al mateix socket fixat a Terraform.
 
 | Ordre | Acció |
 | --- | --- |
@@ -243,7 +246,7 @@ Després de `make stop`, usa `make start` per recuperar els mateixos contenidors
 
 Les proves d'integració escriuen notes identificables i poden interrompre temporalment components del laboratori; restauren els contenidors aturats amb blocs `finally`. La prova `test-nginx` reserva temporalment una IP amb un contenidor auxiliar que elimina en acabar. No executis alhora dues proves de fallades ni un `apply`. Si s'interromp el procés de prova amb una terminació forçada, usa `make start` i `make up`.
 
-**Resultats reals i captures:** [docs/resultats.md](docs/resultats.md). Les sortides datades són a `docs/evidencies/`. [Guió de defensa](docs/defensa.md).
+**Resultats reals i captures:** [docs/resultats.md](docs/resultats.md). Les sortides datades són a `docs/evidencies/`. [Guió de defensa de 10–15 minuts](docs/defensa.md) i [guia d’estudi de tot el projecte](docs/estudi.md).
 
 ## Fitxers i decisions de Terraform
 
@@ -285,7 +288,7 @@ La web s'executa amb UID 10001, arrel de només lectura, `/tmp` temporal i `no-n
 
 El ZIP conté fonts, configuració pública, proves i evidències; exclou secrets, estats, volums, entorns virtuals i els PDF originals dels enunciats. `scripts/package.py` comprova que cap dels secrets locals aparegui en els fitxers inclosos. Els PDF de referència es conserven només localment a `docs/enunciats/`.
 
-L'enunciat demana un repositori públic amb progrés visible i el ZIP al campus. El repositori Git local conserva commits reals de desenvolupament. **La publicació a GitHub i el lliurament al campus s'han de completar abans de l'entrega**; no es presenten com a realitzats si encara no hi ha un remot públic confirmat. Data indicada a l'enunciat: 29 de novembre; exposició 30 de novembre / 1 de desembre.
+El repositori [Projecte2_XXAA](https://github.com/JoanGelabert5/Projecte2_XXAA) és públic, verificat el 29 de novembre de 2026, i conserva els commits reals de desenvolupament. El README és la portada. El ZIP per al campus és `dist/XXAA_2.zip`; s’ha de regenerar després de canviar fonts o documentació amb `make package`. **La pujada al campus l’ha de completar l’alumne**; no s’ha efectuat des d’aquest projecte. Data indicada a l’enunciat: 29 de novembre; exposició 30 de novembre / 1 de desembre.
 
 ### Declaració d'ús d'IA
 

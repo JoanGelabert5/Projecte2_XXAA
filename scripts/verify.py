@@ -56,7 +56,7 @@ def wait_until(fn,timeout=120,label='condició'):
     raise AssertionError(f'Temps esgotat: {label}; darrer resultat: {last}')
 
 def docker(*args):
-    return subprocess.check_output(['docker',*args],text=True).strip()
+    return subprocess.check_output(['docker', '--host', 'unix:///var/run/docker.sock',*args],text=True).strip()
 
 def wait_web(env):
     return wait_until(lambda: get(env,'web','/status')['status']=='healthy',label=f'{env} saludable')
@@ -186,7 +186,7 @@ else:
 print('objecte verificat')
 """
     def probe(mode):
-        subprocess.run(['docker','run','--rm','--network','xxaa2-prod-data','-e','MINIO_ROOT_PASSWORD','-e','PROBE_KEY','-e','PROBE_VALUE','-e','PROBE_MODE','xxaa2-web:prod','python','-c',snippet],check=True,env=dict(credentials,PROBE_MODE=mode),capture_output=True,text=True)
+        subprocess.run(['docker', '--host', 'unix:///var/run/docker.sock','run','--rm','--network','xxaa2-prod-data','-e','MINIO_ROOT_PASSWORD','-e','PROBE_KEY','-e','PROBE_VALUE','-e','PROBE_MODE','xxaa2-web:prod','python','-c',snippet],check=True,env=dict(credentials,PROBE_MODE=mode),capture_output=True,text=True)
     probe('write')
     old=docker('inspect','xxaa2-prod-minio','--format','{{.Id}}')
     proc=subprocess.run(['terraform','-chdir=infra/environments/prod','apply','-input=false','-auto-approve','-no-color','-replace=module.minio.docker_container.minio'],cwd=ROOT,capture_output=True,text=True)
@@ -261,9 +261,9 @@ def nginx():
         assert docker('inspect','xxaa2-prod-lb','--format','{{.Id}}')==lb_id
         report(f'PASS: web recreada amb IP {old_ip} → {new_ip}; Nginx la reincorpora sense recrear ni recarregar el balancejador.')
     finally:
-        subprocess.run(['docker','rm','-f',holder],capture_output=True)
+        subprocess.run(['docker', '--host', 'unix:///var/run/docker.sock','rm','-f',holder],capture_output=True)
         # Si apply falla abans de recrear-la, restableix la connexió temporalment retirada.
-        current=subprocess.run(['docker','inspect',name],capture_output=True,text=True)
+        current=subprocess.run(['docker', '--host', 'unix:///var/run/docker.sock','inspect',name],capture_output=True,text=True)
         if current.returncode==0 and network not in json.loads(current.stdout)[0]['NetworkSettings']['Networks']:
             docker('network','connect','--alias','web-1',network,name)
     try:

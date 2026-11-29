@@ -1,55 +1,56 @@
-# Resultats vigents amb Nginx · actualitzat el 24 de novembre de 2026
+# Resultats vigents de la pràctica 2
 
-La versió actual usa **Nginx Open Source 1.30.7**, amb round-robin, descoberta DNS de les rèpliques i detecció passiva de fallades. Els exporters oficials `nginx/nginx-prometheus-exporter:1.5.1` mantenen les mètriques del balancejador a Prometheus. Hi ha **30 contenidors: 14 dev i 16 prod**; els 28 serveis amb healthcheck Docker estan healthy i els dos exporters mínims es comproven amb Prometheus.
+Revisió del **29 de novembre de 2026**, amb **Pràctica 2 - Infraestructure as Code-1.pdf** com a únic enunciat de referència. La implementació actual usa Nginx i mòduls Terraform específics per servei. Hi ha 30 contenidors: 14 a dev i 16 a prod.
 
-Les evidències de la versió anterior es conserven al [resultat històric amb HAProxy](resultats-haproxy.md). No s'han reescrit ni presentat com si fossin proves de Nginx.
+## Estat verificat el 29 de novembre
 
-## Mòduls per servei · 24 de novembre de 2026
+- `make validate`: format correcte i configuracions dev/prod vàlides.
+- Plans complets de dev i prod: codi 0, `No changes`.
+- `make unit`: 20 tests correctes a cadascuna de les imatges dev i prod.
+- `make test`: integració completa correcta, amb 2 rèpliques dev i 3 prod, SQL, Unicode, Redis MISS/HIT, MinIO, mètriques i logs correlacionats.
+- Els 28 contenidors amb healthcheck Docker estaven healthy; els 2 exporters Nginx es comproven a través de Prometheus. Tots els targets de Prometheus responien.
+- GitHub confirma visibilitat **public** per a [Projecte2_XXAA](https://github.com/JoanGelabert5/Projecte2_XXAA).
 
-S’ha substituït el mòdul genèric de contenidor per 14 mòduls específics amb interfícies documentades i plantilles pròpies. La composició dev/prod continua als roots. La plantilla Nginx ara és `infra/modules/nginx/templates/nginx.conf.tftpl`; les referències anteriors d’aquest document corresponen a les verificacions històriques.
+La [primera integració del 29 de novembre](evidencies/20261129T171552Z-smoke.txt) i la [integració posterior a la recreació de dev](evidencies/20261129T173246Z-smoke.txt) han acabat en PASS. Aquesta darrera torna a verificar tots els targets, Grafana i els logs correlacionats després de l’assaig. Els apartats següents distingeixen les proves d’avui de les executades anteriorment.
 
-La migració amb `moved` conserva els 30 contenidors originals: **0 altes, 0 modificacions i 0 baixes** als dos entorns. Els plans finals no tenen canvis. Durant la migració es va validar un exemple MinIO copiat fora del projecte; posteriorment s’ha retirat la carpeta d’exemple del lliurament. També s’han comprovat els plans de retirada sense eliminar dades.
+## Assaig destroy, plan i apply de dev
 
-- [Evidència de la migració i verificacions](evidencies/20261124-moduls-per-servei.txt).
-- [Integració després de la migració: PASS](evidencies/20261124T171603Z-smoke.txt).
-- [Intent inicial amb context Docker incorrecte](evidencies/20261124T171458Z-smoke.txt): conservat per transparència. El Makefile usa ara el daemon `default` per defecte, igual que Terraform.
-- [SMTP Gmail verificat anteriorment](evidencies/20261124-smtp-gmail.txt): la configuració i les credencials es conserven.
+El 29/11 s’ha executat el cicle del guió amb una nota única: `make down ENV=dev`, `terraform plan` i `terraform apply`. S’han retirat i recreat **15 recursos Terraform: 14 contenidors i el recurs seed**. Els 8 volums s’han conservat; la nota s’ha llegit directament per SQL amb un ID PostgreSQL nou. Prod ha mantingut els seus 16 IDs i ha continuat responent. El pla final dev no tenia canvis.
 
+Durada observada: **32,9 segons** amb les imatges ja construïdes, incloses les verificacions. No és una garantia per a qualsevol ordinador ni per a la primera instal·lació. [Sortida completa de l’assaig](evidencies/20261129-cicle-dev.txt).
 
-## Què ha canviat
+## Composició actual
 
-- El balancejador de cada entorn ara és Nginx; les URLs web continuen als ports 8080 i 8081.
-- La plantilla és `infra/templates/nginx.conf.tftpl`. `upstream` agrupa les webs, amb pesos iguals i round-robin per defecte.
-- `max_fails=1 fail_timeout=5s` detecta fallades amb trànsit real. Nginx OSS no fa les sondes actives d'HAProxy a `/ready`. Docker continua comprovant `/ready` de les webs.
-- `zone`, `resolver` i `resolve` comparteixen estat entre workers i actualitzen IPs amb el DNS de Docker.
-- `proxy_next_upstream error timeout` permet reintents, però `non_idempotent` no s'activa: un POST ja enviat no es reenvia a un altre backend. No hi ha garantia de zero errors per a peticions en curs.
-- Els logs JSON de Nginx inclouen upstream, codi, temps i el request_id retornat per l'aplicació; la prova els correlaciona amb els de Flask a Loki/Grafana.
-- Prometheus consulta l'exporter al port intern 9113; aquest consulta `/stub_status` al port intern 8082. No es publiquen aquests ports al host.
-- La regla nova `NginxDown` vigila `nginx_up == 0` durant un minut. `TargetDown` continua vigilant si l'exporter mateix deixa de respondre. Hi ha vuit regles en total.
-- Grafana inclou dos panells addicionals de disponibilitat i peticions Nginx. El comptador global Nginx també inclou consultes internes de salut i de l'exporter.
+Dev i prod defineixen directament els seus recursos a `infra/environments/dev/` i `infra/environments/prod/`. Comparteixen els mòduls `postgresql`, `redis`, `minio`, `web`, `nginx`, `prometheus`, `grafana`, `loki`, `alloy`, `alertmanager`, `mailpit`, `cadvisor`, `socket_proxy` i `nginx_exporter`. Redis s'instancia només a prod.
 
-## Proves executades després de la migració
+Cada mòdul té recursos, variables, outputs, versions i documentació; les plantilles són dins el mòdul corresponent. No hi ha cap mòdul intermedi `environment` ni dependència del mòdul genèric `service`. Els `moved.tf` conserven la migració de les adreces antigues.
 
-| Prova | Resultat | Sortida real |
+El Makefile executa Terraform i Docker directament. Les ordres Docker indiquen `--host unix:///var/run/docker.sock`; ja no s'exporta `DOCKER_CONTEXT=default`. Si el terminal té aquesta variable definida, cal executar `unset DOCKER_CONTEXT` abans de Terraform.
+
+## Proves funcionals guardades
+
+| Prova | Què acredita | Evidència |
 | --- | --- | --- |
-| Integració dev/prod | Round-robin 6 peticions per rèplica; notes Unicode, Redis MISS/HIT, MinIO, aïllament, mètriques Nginx i logs correlacionats | [smoke](evidencies/20261123T110107Z-smoke.txt) |
-| Fallada de web | 24/24 HTTP 200 des del primer trànsit després d'aturar una rèplica; POST conservat una sola vegada; reincorporació correcta | [HA](evidencies/20261123T110114Z-ha.txt) |
-| Polítiques de reinici i Redis | Procés web prod reiniciat, dev aturat sense reinici, lectura SQL quan Redis falla | [HA](evidencies/20261123T110114Z-ha.txt) |
-| DNS amb canvi real d'IP | Web prod recreada de 172.26.0.4 a 172.26.0.7; Nginx la reincorpora mantenint el mateix contenidor de balanceig | [Nginx](evidencies/20261123T110132Z-nginx.txt) |
-| Distinció proxy/exporter | Nginx aturat: nginx_up=0 i exporter UP; Nginx restaurat: nginx_up=1 | [Nginx](evidencies/20261123T110132Z-nginx.txt) |
-| Persistència | PostgreSQL recreat amb nota conservada per SQL; MinIO recreat amb objecte únic conservat via S3 | [persistència](evidencies/20261123T110200Z-persistence.txt) |
-| Monitorització independent | Els nou serveis d’observabilitat de cada entorn aturats, inclòs l’exporter; web i dades operatius; serveis restaurats | [monitorització](evidencies/20261123T110221Z-monitoring.txt) |
-| Alertes SMTP | Nova alerta WebReplicaDown rebuda a Mailpit i nou correu RESOLVED després de recuperar la rèplica | [alerta](evidencies/20261123T110245Z-alert.txt) |
-| Unitàries | 20 tests OK dins la imatge web | [unitaries.txt](evidencies/unitaries.txt) |
-| Configuració i salut | Terraform, nginx -t, 8 regles Prometheus, Alertmanager, Alloy i comprovacions dels 30 contenidors | [validació](evidencies/validacio-final.txt) |
-| Idempotència | Plans dev/prod amb codi 0 i sense canvis | [dev](evidencies/plan-dev.txt), [prod](evidencies/plan-prod.txt) |
-| Navegador | UI, rèpliques, banner MinIO, mètriques i logs JSON renderitzats a Grafana | [navegador](evidencies/navegador.txt) |
+| Integració, 29/11 | Dos entorns simultanis; repartiment 6 peticions per rèplica; SQL, Redis, MinIO, mètriques i logs | [smoke](evidencies/20261129T171552Z-smoke.txt) |
+| Fallada web, 23/11 | 24/24 respostes HTTP 200 amb una rèplica aturada; POST desat una vegada; reincorporació i reinici de procés prod | [HA](evidencies/20261123T110114Z-ha.txt) |
+| DNS i exporter, 23/11 | IP de web canviada sense reiniciar Nginx; distinció entre exporter disponible i Nginx caigut | [Nginx](evidencies/20261123T110132Z-nginx.txt) |
+| Persistència, 23/11 | Nota conservada amb ID PostgreSQL nou; objecte únic conservat amb ID MinIO nou | [persistència](evidencies/20261123T110200Z-persistence.txt) |
+| Monitorització independent, 23/11 | Observabilitat aturada als dos entorns mentre web, dades i objectes continuen funcionant | [monitorització](evidencies/20261123T110221Z-monitoring.txt) |
+| SMTP local, 25/11 | Nou correu FIRING de WebReplicaDown i nou RESOLVED després de recuperar la rèplica | [alerta](evidencies/20261125T165200Z-alert.txt) |
+| SMTP Gmail, 24/11 | Configuració SMTP segura, prova local correcta i confirmació humana de recepció externa | [Gmail](evidencies/20261124-smtp-gmail.txt) |
+| Unitàries, 23/11 | Sortida guardada de les 20 proves de l'aplicació; repetides amb èxit el 29/11 | [unitàries](evidencies/unitaries.txt) |
+| Configuracions, 23/11 | Terraform, Nginx, regles Prometheus, Alertmanager i Alloy | [validació](evidencies/validacio-final.txt) |
+| UI, 23/11 | Rèpliques visibles, assets MinIO, panells i logs renderitzats | [navegador](evidencies/navegador.txt) |
 
-Les proves de fallades s'executen seqüencialment i restauren els serveis aturats. `make test-nginx` usa un contenidor temporal per reservar l'antiga IP de la rèplica i forçar-ne una de nova; l'elimina en acabar. No és un servei persistent de la pràctica.
+Les proves de fallades es passen seqüencialment i restauren els components aturats. Les dates de la taula indiquen l'execució acreditada per cada fitxer; una configuració conservada no equival a una nova execució de la prova.
 
-La primera execució de smoke després de desplegar va arribar abans de la primera actualització de `nginx_up`. La prova ara espera aquesta mètrica, igual que ja esperava els altres targets. La sortida inicial es conserva a [desenvolupament](evidencies/desenvolupament-nginx/20261123T105944Z-smoke.txt); la fila d'integració anterior correspon a la repetició completa que passa.
+## Alertes i recepció real
 
-## Captures de la versió Nginx
+A prod, Alertmanager envia una còpia a Mailpit i una altra a `smtp.gmail.com:587` amb STARTTLS. Dev continua amb la captura local. La configuració Gmail està activada al fitxer local de prod i es conserva fora del repositori i del ZIP.
+
+El 24 de novembre es va executar la prova i l'usuari va confirmar explícitament la recepció dels dos correus, FIRING i RESOLVED, a la seva bústia Gmail. Aquesta confirmació consta a l'[evidència SMTP](evidencies/20261124-smtp-gmail.txt). `make test-alert` comprova Mailpit; no consulta Gmail. Una nova execució s'ha de distingir dels correus antics amb la data i l'estat.
+
+## Captures
 
 ![Aplicació prod](evidencies/web-prod.png)
 
@@ -59,22 +60,21 @@ La primera execució de smoke després de desplegar va arribar abans de la prime
 
 ![Panells Nginx](evidencies/grafana-nginx-prod.png)
 
-![Correu SMTP de demostració](evidencies/mailpit-prod.png)
+![Correu SMTP local](evidencies/mailpit-prod.png)
 
-També es guarden les captures de dev i de la web mòbil. Els IDs i digests de les imatges desplegades són a [imatges-provades.json](evidencies/imatges-provades.json).
+Les captures corresponen a les verificacions anteriors de Nginx. També es conserven les captures dev i mòbil, i els [IDs i digests d'imatges provades](evidencies/imatges-provades.json).
 
-## Abast i lliurament
+## Historial de canvis
 
-La capa web tolera fallades de rèpliques en un sol host. Nginx, PostgreSQL i MinIO continuen essent instàncies úniques per entorn; no s'ha implementat alta disponibilitat de tota la infraestructura. La monitorització pot fallar sense aturar la web, però durant aquella aturada no es garanteixen avisos.
+- El 23/11 es va substituir HAProxy per Nginx amb round-robin, detecció passiva, DNS dinàmic i exporter. La configuració actual és a `infra/modules/nginx/templates/nginx.conf.tftpl`.
+- El 24/11 es va eliminar el mòdul intermedi d'entorn i, després, es van introduir els 14 mòduls per servei. Les migracions varen conservar els recursos Docker, sense altes, canvis ni baixes: [migració d'entorns](evidencies/20261124-migracio-entorns.txt) i [mòduls per servei](evidencies/20261124-moduls-per-servei.txt).
+- Les afirmacions sobre `DOCKER_CONTEXT=default`, `infra/templates/` o el mòdul `service` dins aquestes evidències són històriques. El README i la composició descrita en aquest document indiquen l'estat vigent.
+- Els [resultats HAProxy](resultats-haproxy.md), i els intents inicials fallits de les subcarpetes de desenvolupament, es conserven com a historial; no s'utilitzen com a proves noves de Nginx.
 
-La retenció dels logs està configurada, però no s'ha esperat set dies per observar-ne l'esborrat. Mailpit captura SMTP local: no s'ha entregat cap missatge a Gmail. La prova de NginxDown comprova la mètrica de fallada; la prova completa de notificació SMTP provoca WebReplicaDown.
+## Límits i lliurament
 
-El ZIP es regenera amb les fonts, documentació, captures, evidències i historial Git. Queden pendents la publicació pública a GitHub i l'entrega al campus. Les instruccions d'ús i la justificació detallada són al [README](../README.md) i al [guió de defensa](defensa.md).
+La capa web tolera la fallada d'una rèplica en un sol host. El balancejador, PostgreSQL, Redis, MinIO i l'ordinador no tenen redundància completa. La monitorització pot fallar sense aturar la web, però sense Prometheus/Alertmanager no es garanteixen avisos. La retenció de logs està configurada; no s'ha esperat set dies per observar-ne l'esborrat.
 
-## Simplificació dels entorns · 24 de novembre de 2026
+El repositori GitHub és públic i conserva l'historial de desenvolupament. El paquet `dist/XXAA_2.zip` conté fonts, documentació, captures, proves, manifest i historial; exclou secrets, estats, plans, volums i PDFs d'enunciats. La pujada al campus queda a càrrec de l'alumne.
 
-S’ha eliminat el mòdul intermedi `environment`. Dev i prod defineixen directament recursos i serveis, amb rèpliques, ports i reinicis explícits. Comparteixen el mòdul `service` i les plantilles d’`infra/templates`. Els llindars d’alertes i els secrets continuen configurables.
-
-Els blocs `moved` han migrat 41 adreces de dev i 43 de prod. Els dos plans guardats s’han inspeccionat abans d’aplicar-los: totes les accions eren `no-op`. Les dues aplicacions han acabat amb **0 added, 0 changed, 0 destroyed**. S’han comparat tots els IDs amb els estats anteriors: cap contenidor, xarxa, volum, imatge ni recurs seed ha canviat d’ID. Els 30 contenidors existents s’han deixat en marxa. Les ordres de destrucció dirigida i les proves de reemplaçament ara usen adreces `module.<servei>`.
-
-Validació posterior: `make validate`, plans dev/prod sense canvis i [integració completa](evidencies/20261124T062939Z-smoke.txt) correcta. També s’han revisat, sense executar, els plans de `make down`: seleccionen els contenidors i preserven volums, xarxes i imatges. [Resum de la migració](evidencies/20261124-migracio-entorns.txt).
+Per preparar l'exposició: [guia d'estudi](estudi.md) i [guió cronometrat](defensa.md).

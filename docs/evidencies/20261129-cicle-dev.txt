@@ -1,0 +1,11 @@
+Assaig de defensa — 29 de novembre de 2026
+Nota única dev creada: Assaig-defensa-d82a3f7a0672; id=11.
+make down ENV=dev: Destroy complete! Resources: 15 destroyed.
+PASS: els 8 volums dev es conserven; prod manté els 16 IDs i respon healthy.
+Pla abans de recrear: Plan: 15 to add, 0 to change, 0 to destroy.
+Apply complete! Resources: 15 added, 0 changed, 0 destroyed.
+PASS: els 14 contenidors dev tenen IDs nous i la mateixa nota es llegeix directament de PostgreSQL.
+PostgreSQL abans: b78bbdad27b9; després: f4c7004980e6.
+PASS: pla final dev sense canvis; prod conserva tots els contenidors i continua healthy.
+Temps destroy + plan + apply + verificacions: 32.9 segons (imatges ja construïdes).
+RESULTAT: PASS
